@@ -12,12 +12,11 @@
         </div>
     @endif
 
-    <!-- 1. الشحنات النشطة الحالية (مع تحديث عرض سلة الأغذية بالتفصيل للمندوب) -->
+    <!-- 1. الشحنات النشطة الحالية (مع تحديث عرض سلة الأغذية وغرفة التنسيق المباشرة) -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
         <h3 class="text-lg font-bold text-slate-900 mb-4">شحناتي النشطة الحالية</h3>
         
         @php
-            // نستخدم Eager Loading هنا للأصناف (items) ليعرضها المندوب بدقة [8]
             $myActiveDeliveries = \App\Models\Listing::with(['user.profile', 'receiver.profile', 'items'])
                 ->where('driver_id', Auth::user()->id)
                 ->whereIn('status', ['reserved', 'picked_up'])
@@ -41,7 +40,7 @@
                             </div>
                             <p class="text-xs text-slate-400 font-semibold">📦 كمية الصنف الأول: {{ $delivery->quantity }} | 📁 تصنيف: {{ $delivery->category }}</p>
                             
-                            <!-- [تكامل سلة الأغذية]: عرض تفصيلي لكامل الشحنة ليعرف المندوب ماذا يستلم بالضبط [6] -->
+                            <!-- عرض تفصيلي لكامل الشحنة ليعرف المندوب ماذا يستلم بالضبط -->
                             @if($delivery->items->count() > 0)
                                 <div class="p-4 bg-white border border-slate-100 rounded-xl space-y-2">
                                     <p class="text-[10px] font-bold text-slate-400 flex items-center">
@@ -82,10 +81,83 @@
                                     </p>
                                 </div>
                             </div>
+                            
+                            <!-- =========================================================
+                                 [ميزة المحادثة الفورية بـ Alpine.js للمندوب مع الجمعية والتحديث اللحظي] [2, 6]
+                            ========================================================== -->
+                            <div x-data="{
+                                chatOpen: false,
+                                newMessage: '',
+                                chatMessages: [],
+                                // جلب رسائل التنسيق دورياً كل 3 ثوانٍ حياً [2]
+                                fetchMessages() {
+                                    if (!this.chatOpen) return;
+                                    fetch('/listings/{{ $delivery->id }}/messages')
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            this.chatMessages = data;
+                                            this.$nextTick(() => {
+                                                var chatArea = document.getElementById('chat-area-{{ $delivery->id }}');
+                                                if (chatArea) chatArea.scrollTop = chatArea.scrollHeight;
+                                            });
+                                        });
+                                },
+                                // إرسال الرسالة فورا بالـ AJAX [4]
+                                sendMessage() {
+                                    if (this.newMessage.trim() === '') return;
+                                    fetch('/listings/{{ $delivery->id }}/messages', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name=&quot;csrf-token&quot;]').getAttribute('content')
+                                        },
+                                        body: JSON.stringify({ message: this.newMessage })
+                                    })
+                                    .then(response => response.json())
+                                    .then(msg => {
+                                        this.newMessage = '';
+                                        this.fetchMessages();
+                                    });
+                                }
+                            }"
+                            x-init="$watch('chatOpen', value => { if (value) { fetchMessages(); setInterval(() => fetchMessages(), 3500); } })"
+                            class="border-t border-slate-200/60 pt-4"
+                            >
+                                <button type="button" @click="chatOpen = !chatOpen" class="w-full flex justify-between items-center px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">
+                                    <span class="flex items-center">💬 فتح غرفة التنسيق الميداني والدردشة الفورية</span>
+                                    <span x-text="chatOpen ? '▲ إغلاق' : '▼ فتح'"></span>
+                                </button>
+
+                                <div x-show="chatOpen" x-transition class="mt-4 border border-slate-200 rounded-2xl p-4 bg-white space-y-4" style="display: none;">
+                                    <div id="chat-area-{{ $delivery->id }}" class="max-h-48 overflow-y-auto space-y-3 p-1 flex flex-col scroll-smooth">
+                                        <template x-for="msg in chatMessages" :key="msg.id">
+                                            <div :class="msg.is_me ? 'self-start text-right' : 'self-end text-left'" class="max-w-[75%] space-y-0.5">
+                                                <p class="text-[9px] text-slate-400 font-bold" x-text="msg.user_name"></p>
+                                                <div :class="msg.is_me ? 'bg-emerald-600 text-white rounded-br-none' : 'bg-slate-100 text-slate-800 rounded-bl-none'" class="px-3.5 py-2 rounded-2xl text-xs font-semibold leading-relaxed shadow-sm">
+                                                    <span x-text="msg.message"></span>
+                                                </div>
+                                                <span class="text-[8px] text-slate-400 font-semibold block" x-text="msg.time"></span>
+                                            </div>
+                                        </template>
+                                        <div x-show="chatMessages.length === 0" class="py-8 text-center text-xs text-slate-400 font-semibold">
+                                            لا توجد رسائل تنسيق في هذه الغرفة بعد. ابدأ بمراسلة الجمعية للتنسيق!
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                                        <input type="text" x-model="newMessage" @keydown.enter.prevent="sendMessage()" placeholder="اكتب رسالتك الميدانية هنا..." class="flex-grow border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl text-xs py-2 px-3 bg-slate-50 font-bold">
+                                        <button type="button" @click="sendMessage()" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-colors">
+                                            <svg class="w-4 h-4 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- أزرار التوصيل الديناميكية وتحويل الحالات -->
-                        <div class="mt-4 md:mt-0">
+                        <!-- أزرار التوصيل وتحويل الحالات ومطابقة كود الأمان الرباعي عند التسليم [8] -->
+                        <div class="mt-4 md:mt-0 shrink-0">
                             @if($delivery->status === 'reserved')
                                 <form method="POST" action="{{ route('listings.pickup-delivery', $delivery->id) }}">
                                     @csrf
@@ -94,12 +166,13 @@
                                     </button>
                                 </form>
                             @elseif($delivery->status === 'picked_up')
+                                <!-- نموذج إدخال كود التوثيق الإلزامي والآمن لإكمال التوصيل وتجربة ناجحة [8] -->
                                 <form method="POST" action="{{ route('listings.complete-delivery', $delivery->id) }}" class="flex flex-col sm:flex-row items-center gap-3">
                                     @csrf
                                     <div>
                                         <input type="text" name="verification_code" required placeholder="أدخل رمز الاستلام (4 أرقام)" class="text-xs font-bold border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl py-2.5 px-4 w-48 text-center bg-white shadow-sm">
                                     </div>
-                                    <button type="submit" class="inline-flex items-center px-4 py-2.5 border border-transparent text-xs font-bold rounded-xl shadow-md shadow-emerald-100 text-white bg-green-600 hover:bg-green-700">
+                                    <button type="submit" class="inline-flex items-center px-4 py-2.5 border border-transparent text-xs font-bold rounded-xl shadow-md shadow-emerald-100 text-white bg-green-600 hover:bg-green-700 transition-colors">
                                         تأكيد تسليم الشحنة واكتمالها
                                     </button>
                                 </form>
@@ -135,7 +208,7 @@
                             <h4 class="text-md font-bold text-slate-900">{{ $delivery->title }}</h4>
                             <p class="text-xs text-slate-400 mt-1">📦 كمية الصنف الأول: {{ $delivery->quantity }} | 🕒 صالح حتى: {{ $delivery->expiry_time->format('Y-m-d H:i') }}</p>
                             
-                            <!-- [تكامل سلة الأغذية]: عرض السلة الفرعية لطلب التوصيل المتاح -->
+                            <!-- عرض السلة الفرعية لطلب التوصيل المتاح -->
                             @if($delivery->items->count() > 1)
                                 <div class="mt-4 p-4 bg-white border border-slate-200/50 rounded-2xl space-y-2">
                                     <p class="text-[10px] font-bold text-slate-400">📦 سلة الأطعمة المشمولة بداخل الشحنة:</p>
@@ -218,7 +291,6 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{{ $delivery->receiver?->profile?->organization_name ?? $delivery->receiver?->name }}</td>
                                 
-                                <!-- عرض تفاصيل ومحتوى الأصناف الموصلة للمندوب في الأرشيف -->
                                 <td class="px-6 py-4 whitespace-nowrap text-xs text-slate-500 space-y-1 font-semibold">
                                     @foreach($delivery->items as $subItem)
                                         <p>📍 {{ $subItem->title }} ({{ $subItem->quantity }})</p>

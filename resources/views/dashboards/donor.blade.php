@@ -1,3 +1,4 @@
+<!-- الكود بالكامل تحت تبويب x-data الرئيسي ليعمر المودال والـ AI بنجاح -->
 <div class="space-y-6" dir="rtl" x-data="greenReportComponent()">
     
     <!-- إشعار النجاح عند إضافة أو تعديل أو تراجع عن إعلان -->
@@ -32,8 +33,8 @@
         
         <div class="space-y-1 relative z-10">
             <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">مبادرة الفنادق الخضراء المستدامة</span>
-            <h3 class="text-md font-bold font-extrabold text-slate-800">تقرير الأثر المسؤول ومكافحة هدر الغذاء (AI Green Report)</h3>
-            <p class="text-xs text-slate-800 max-w-2xl">دع الذكاء الاصطناعي يحلل إحصائيات تبرعاتك الحقيقية ويصيغ لك تقرير المسؤولية المجتمعية (CSR) الخاص بمنشأتكم فوراً لعرضه ومشاركته أمام عملائكم وحساباتكم الاجتماعية بضغطة زر [4]!</p>
+            <h3 class="text-md font-bold text-white mt-2">تقرير الأثر المسؤول ومكافحة هدر الغذاء (AI Green Report)</h3>
+            <p class="text-xs text-slate-400 max-w-2xl">دع الذكاء الاصطناعي يحلل إحصائيات تبرعاتك الحقيقية ويصيغ لك تقرير المسؤولية المجتمعية (CSR) الخاص بمنشأتكم فوراً لعرضه ومشاركته أمام عملائكم وحساباتكم الاجتماعية بضغطة زر [4]!</p>
         </div>
         <div class="relative z-10 shrink-0">
             <button type="button" @click="generateReport()" class="inline-flex items-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-950/40 transition-all hover:scale-105">
@@ -76,6 +77,7 @@
                 <p class="text-xs font-semibold text-slate-400">عمليات توصيل مكتملة</p>
                 <p class="text-3xl font-extrabold text-blue-600">{{ Auth::user()->listings->where('status', 'completed')->count() }}</p>
                 
+                <!-- يظهر زر التقرير اللطيف المتوهج هنا فقط بمجرد وجود تبرعات مكتملة لدى الفندق [4] -->
                 @if(Auth::user()->listings->where('status', 'completed')->count() > 0)
                     <button type="button" @click="generateReport()" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-800 flex items-center mt-1 animate-pulse focus:outline-none">
                         🪄 عرض تقرير الاستدامة والـ CSR
@@ -90,6 +92,108 @@
         </div>
     </div>
 
+    <!-- =========================================================
+         [إضافة إبداعية جديدة للمتبرع]: شحناتنا النشطة الحالية وغرفة التنسيق المباشرة [6]
+    ========================================================== -->
+    @php
+        $myActiveDonorListings = Auth::user()->listings()
+            ->with(['receiver.profile', 'driver.profile'])
+            ->whereIn('status', ['reserved', 'picked_up'])
+            ->get();
+    @endphp
+
+    @if(!$myActiveDonorListings->isEmpty())
+        <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">متابعة الشحنات النشطة وغرفة التنسيق اللحظي</h3>
+            <div class="grid grid-cols-1 gap-6">
+                @foreach($myActiveDonorListings as $actListing)
+                    <div class="border border-slate-100 rounded-2xl p-5 bg-slate-50/50 space-y-4">
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-200/50">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-900">{{ $actListing->title }}</h4>
+                                <p class="text-[10px] text-slate-400 font-bold mt-1">الجمعية المستلمة: {{ $actListing->receiver?->profile?->organization_name ?? $actListing->receiver?->name }} | المندوب الناقل: {{ $actListing->driver?->name ?? 'بانتظار قبول مندوب' }}</p>
+                            </div>
+                            <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 animate-pulse">جاري الاستلام والتوصيل</span>
+                        </div>
+
+                        <!-- دمج الشات التفاعلي الثلاثي المشترك للمتبرع للتنسيق مع المندوب والجمعية [6] -->
+                        <div x-data="{
+                            chatOpen: false,
+                            newMessage: '',
+                            chatMessages: [],
+                            fetchMessages() {
+                                if (!this.chatOpen) return;
+                                fetch('/listings/{{ $actListing->id }}/messages')
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        this.chatMessages = data;
+                                        this.$nextTick(() => {
+                                            var chatArea = document.getElementById('chat-area-{{ $actListing->id }}');
+                                            if (chatArea) chatArea.scrollTop = chatArea.scrollHeight;
+                                        });
+                                    });
+                            },
+                            sendMessage() {
+                                if (this.newMessage.trim() === '') return;
+                                fetch('/listings/{{ $actListing->id }}/messages', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name=&quot;csrf-token&quot;]').getAttribute('content')
+                                    },
+                                    body: JSON.stringify({ message: this.newMessage })
+                                })
+                                .then(response => response.json())
+                                .then(msg => {
+                                    this.newMessage = '';
+                                    this.fetchMessages();
+                                });
+                            }
+                        }"
+                        x-init="$watch('chatOpen', value => { if (value) { fetchMessages(); setInterval(() => fetchMessages(), 3500); } })"
+                        class="pt-2"
+                        >
+                            <button type="button" @click="chatOpen = !chatOpen" class="w-full flex justify-between items-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">
+                                <span class="flex items-center">💬 فتح غرف التنسيق الميداني والدردشة الثلاثية المشتركة</span>
+                                <span x-text="chatOpen ? '▲ إغلاق' : '▼ فتح'"></span>
+                            </button>
+
+                            <div x-show="chatOpen" x-transition class="mt-4 border border-slate-200 rounded-2xl p-4 bg-white space-y-4" style="display: none;">
+                                <!-- دليل الغرفة الثلاثية الفخم -->
+                                <div class="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 flex flex-wrap gap-4 text-[10px] font-bold text-slate-500">
+                                    <span class="text-emerald-700">🏨 المتبرع (أنتم)</span>
+                                    <span class="text-blue-700">🕌 الجمعية: {{ $actListing->receiver?->profile?->organization_name ?? $actListing->receiver?->name }}</span>
+                                    <span class="text-indigo-700">🚚 المندوب: {{ $actListing->driver?->name ?? 'بانتظار قبول مندوب' }}</span>
+                                </div>
+
+                                <div id="chat-area-{{ $actListing->id }}" class="max-h-48 overflow-y-auto space-y-3 p-1 flex flex-col scroll-smooth">
+                                    <template x-for="msg in chatMessages" :key="msg.id">
+                                        <div :class="msg.is_me ? 'self-start text-right' : 'self-end text-left'" class="max-w-[75%] space-y-0.5">
+                                            <p class="text-[9px] text-slate-400 font-bold" x-text="msg.user_name"></p>
+                                            <div :class="msg.is_me ? 'bg-emerald-600 text-white rounded-br-none' : 'bg-slate-100 text-slate-800 rounded-bl-none'" class="px-3.5 py-2 rounded-2xl text-xs font-semibold leading-relaxed shadow-sm">
+                                                <span x-text="msg.message"></span>
+                                            </div>
+                                            <span class="text-[8px] text-slate-400 font-semibold block" x-text="msg.time"></span>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                                    <input type="text" x-model="newMessage" @keydown.enter.prevent="sendMessage()" placeholder="اكتب رسالتك الميدانية للتنسيق مع الجمعية والسائق..." class="flex-grow border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl text-xs py-2 px-3 bg-slate-50 font-bold">
+                                    <button type="button" @click="sendMessage()" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-colors">
+                                        <svg class="w-4 h-4 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <!-- جدول البيانات المنسق بالكامل -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
         <div class="sm:flex sm:items-center sm:justify-between mb-6">
@@ -99,7 +203,7 @@
             </div>
             <div class="mt-4 sm:mt-0">
                 @if(Auth::user()->status === 'active')
-                    <a href="{{ route('listings.create') }}" class="inline-flex items-center justify-center px-4 py-2.5 border border-transparent text-xs font-bold rounded-xl shadow-md shadow-emerald-100 text-white bg-emerald-600 hover:bg-emerald-700 transition-all">
+                    <a href="{{ route('listings.create') }}" class="inline-flex items-center justify-center px-4 py-2.5 border border-transparent text-xs font-bold rounded-xl shadow-md shadow-emerald-100 text-white bg-green-600 hover:bg-green-700 transition-all">
                         + الإعلان عن فائض طعام
                     </a>
                 @else
@@ -203,11 +307,10 @@
     <!-- =========================================================
          [بوابة المطورين والربط البرمجي للكاشير - Developer & API Portal] [1, 8]
     ========================================================== -->
-    {{-- <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6 mt-6">
+    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6 mt-6">
         <h3 class="text-lg font-bold text-slate-900 mb-2">🔑 بوابة المطورين ومفاتيح الربط الإلكتروني (API Portal)</h3>
         <p class="text-xs text-slate-400 mb-6">قم بتوليد رموز وصول آمنة (API Tokens) لربط نظام كاشير الفندق أو المطعم (POS System) بـ جود لنشر الفائض آلياً [1, 8].</p>
 
-        <!-- عرض الرمز المولد لمرة واحدة فقط لأسباب أمنية شديدة -->
         @if(session('success_token'))
             <div class="bg-emerald-50 border border-emerald-100 p-5 rounded-xl mb-6 space-y-2">
                 <p class="text-xs font-bold text-emerald-800">🚨 تنبيه أمني هام جداً:</p>
@@ -220,7 +323,6 @@
         @endif
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-            <!-- فورم توليد رمز جديد -->
             <form method="POST" action="{{ route('donor.tokens.generate') }}" class="space-y-4">
                 @csrf
                 <div>
@@ -233,7 +335,6 @@
                 </x-primary-button>
             </form>
 
-            <!-- معلومات توثيق الـ API للمبرمجين -->
             <div class="p-5 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-600 space-y-3 leading-relaxed">
                 <h4 class="font-bold text-slate-900">📄 دليل التوثيق السريع لربط الـ API:</h4>
                 <p>قم بإرسال طلب من نوع **`POST`** إلى المسار التالي للربط المباشر [1]:</p>
@@ -241,7 +342,7 @@
                 <p>تأكد من تمرير المفتاح المولد كـ **`Bearer Token`** في الـ Headers الخاص بالطلب لحماية وأمان النشر [8]!</p>
             </div>
         </div>
-    </div> --}}
+    </div>
 
     <!-- المودال الزجاجي الفخم لعرض تقرير الاستدامة المولد (AI CSR Modal Display) -->
     <div x-show="openReport" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
@@ -281,7 +382,7 @@
                         🖨️ طباعة وتحميل الشهادة الرسمية (PDF)
                     </a>
                     <button type="button" @click="openReport = false" class="text-xs font-bold text-slate-500 hover:text-slate-800">
-                        إإغلاق النافذة
+                        إغلاق النافذة
                     </button>
                 </div>
             </div>
@@ -290,6 +391,9 @@
 
 </div>
 
+<!-- =========================================================
+     [ كود الـ Javascript الإبداعي المنفصل لـ Alpine.js والمحمي من التصادم البصري] [4]
+========================================================== -->
 <script>
     function greenReportComponent() {
         return {
@@ -312,7 +416,7 @@
                 })
                 .then(function(response) {
                     if (!response.ok) {
-                        throw new Error('فشلت عملية الاتصال بخدمة توليد التقارير البيئية.');
+                        throw new Error('فشلت عملية الاتصال بخدمة تتويليد التقارير البيئية.');
                     }
                     return response.json();
                 })

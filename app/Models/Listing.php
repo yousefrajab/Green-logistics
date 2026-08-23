@@ -102,4 +102,9 @@ class Listing extends Model
     {
         return $this->hasMany(ListingItem::class, 'listing_id');
     }
+
+    public function messages()
+    {
+        return $this->hasMany(Message::class, 'listing_id');
+    }
 }

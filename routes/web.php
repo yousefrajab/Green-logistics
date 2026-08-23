@@ -3,7 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ListingController;
-use App\Http\Controllers\AdminController; // استدعاء متحكم الإدارة الجديد
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PrivateChatController;
 use App\Models\Listing;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -116,6 +117,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/listings/green-report/print', [ListingController::class, 'printGreenReport'])->name('donor.green-report.print');
 
     Route::post('/donor/tokens', [ListingController::class, 'generateToken'])->name('donor.tokens.generate');
+
+    Route::get('/listings/{listing}/messages', [ListingController::class, 'getMessages'])->name('listings.messages.get');
+    Route::post('/listings/{listing}/messages', [ListingController::class, 'sendMessage'])->name('listings.messages.send');
+
+    Route::get('/chat', [PrivateChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/messages/{user}', [PrivateChatController::class, 'getMessages'])->name('chat.messages.get');
+    Route::post('/chat/messages/{user}', [PrivateChatController::class, 'sendMessage'])->name('chat.messages.send');
+
+
     // مسار الـ API لجلب الحالة اللحظية للوجبة والمندوب بشكل حي في الخلفية [2]
     Route::get('/api/listings/{listing}/status', function (\App\Models\Listing $listing) {
         return response()->json([
@@ -148,10 +158,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/notifications/unread-count', function () {
         $user = Auth::user();
 
-        if (!$user) return response()->json(['count' => 0, 'notifications' => []]);
+        if (!$user) return response()->json(['count' => 0, 'unread_messages_count' => 0, 'notifications' => []]);
+
+        // حساب عدد الرسائل الفردية غير المقروءة المستلمة لهذا المستخدم
+        $unreadMessagesCount = \App\Models\PrivateMessage::where('receiver_id', $user->id)
+            ->where('is_read', false)
+            ->count();
 
         return response()->json([
             'count' => $user->unreadNotifications->count(),
+            'unread_messages_count' => $unreadMessagesCount, // تمرير عدّ الرسائل الحقيقي
             'notifications' => $user->unreadNotifications()->take(5)->get()->map(function ($notification) {
                 return [
                     'id' => $notification->id,
@@ -161,6 +177,19 @@ Route::middleware('auth')->group(function () {
             })
         ]);
     })->name('api.notifications.unread');
+
+    Route::get('/leaderboard', function () {
+        // جلب كافة الجهات المتبرعة النشطة وترتيبها تنازلياً حسب عدد التبرعات المكتملة
+        $donors = \App\Models\User::with('profile')
+            ->where('role', 'donor')
+            ->where('status', 'active')
+            ->get()
+            ->sortByDesc(function ($user) {
+                return $user->completed_meals_count;
+            });
+
+        return view('leaderboard', compact('donors'));
+    })->name('leaderboard');
 
     // =========================================================
     // مسارات مدير النظام وحوكمة الحسابات (Approve, Reject, Update Status)

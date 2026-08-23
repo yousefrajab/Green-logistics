@@ -480,4 +480,64 @@ class ListingController extends Controller
         // نمرر الرمز الصافي مرة واحدة فقط للمستودع لكي ينسخه الفندق بأمان
         return redirect()->back()->with('success_token', $token);
     }
+
+
+    public function getMessages(Listing $listing)
+    {
+        $user = Auth::user();
+
+        // حماية برمجية مشددة: فقط أطراف المعاملة الثلاثة مسموح لهم بدخول وقراءة هذه الدردشة
+        if ($user->id !== $listing->user_id && $user->id !== $listing->receiver_id && $user->id !== $listing->driver_id) {
+            return response()->json(['error' => 'غير مصرح لك بدخول هذه المحادثة.'], 403);
+        }
+
+        // جلب الرسائل مرتبة زمنياً مع جلب بيانات المستخدم المرسل مسبقاً [8]
+        $messages = $listing->messages()
+            ->with('user')
+            ->orderBy('created_at', 'asc')
+            ->get()
+            ->map(function ($m) use ($user) {
+                return [
+                    'id' => $m->id,
+                    'user_id' => $m->user_id,
+                    'user_name' => $m->user->name,
+                    'message' => $m->message,
+                    'time' => $m->created_at->format('H:i'),
+                    'is_me' => $m->user_id === $user->id // لتحديد من قام بالإرسال وتنسيق الفقاعات
+                ];
+            });
+
+        return response()->json($messages);
+    }
+
+    /**
+     * إرسال رسالة جديدة في غرفة المحادثة المباشرة للرحلة
+     */
+    public function sendMessage(Request $request, Listing $listing)
+    {
+        $user = Auth::user();
+
+        if ($user->id !== $listing->user_id && $user->id !== $listing->receiver_id && $user->id !== $listing->driver_id) {
+            return response()->json(['error' => 'عملية غير مصرح بها.'], 403);
+        }
+
+        $request->validate([
+            'message' => ['required', 'string', 'max:1000'],
+        ]);
+
+        // حفظ الرسالة الجديدة في قاعدة البيانات
+        $message = $listing->messages()->create([
+            'user_id' => $user->id,
+            'message' => $request->message,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'id' => $message->id,
+            'user_name' => $user->name,
+            'message' => $message->message,
+            'time' => $message->created_at->format('H:i'),
+            'is_me' => true
+        ]);
+    }
 }

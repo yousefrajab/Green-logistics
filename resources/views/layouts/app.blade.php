@@ -42,14 +42,38 @@
         </style>
     </head>
     <body class="antialiased">
-        <div class="min-h-screen flex flex-col md:flex-row">
+        
+        <!-- =========================================================
+             [عولمة نطاق البيانات]: قمنا بوضع الـ x-data والـ x-init على الحاضن الأكبر للموقع [7]
+             ليصبح العداد الأحمر حياً ومقروءاً في القائمة الجانبية والترويسة في نفس اللحظة [6]
+        ========================================================== -->
+        <div class="min-h-screen flex flex-col md:flex-row" 
+             x-data="{ 
+                 open: false, 
+                 unreadCount: {{ Auth::user()->unreadNotifications->count() }},
+                 unreadMessagesCount: 0, // عداد الرسائل الخاصة غير المقروءة [6]
+                 notifications: [],
+                 // دالة الاستعلام اللحظي في الخلفية كل 5 ثوانٍ [2]
+                 fetchNotifications() {
+                     fetch('{{ route('api.notifications.unread') }}')
+                         .then(response => response.json())
+                         .then(data => {
+                             this.unreadCount = data.count;
+                             this.unreadMessagesCount = data.unread_messages_count; // التحديث الفوري للعداد [2]
+                             this.notifications = data.notifications;
+                         })
+                         .catch(error => console.error('Error fetching notifications:', error));
+                 }
+             }" 
+             x-init="fetchNotifications(); setInterval(() => fetchNotifications(), 5000)"
+        >
 
             <!-- =========================================================
-                 RIGHT SIDEBAR - القائمة الجانبية الفاخرة والمطابقة للصورة 11
+                 RIGHT SIDEBAR - القائمة الجانبية الممتلئة والأكثر فخامة
             ========================================================== -->
-            <aside class="w-full md:w-64 sidebar-bg text-slate-300 flex flex-col justify-between p-6 shrink-0 relative z-30">
+            <aside class="w-full md:w-64 sidebar-bg text-slate-300 flex flex-col justify-between p-5 shrink-0 relative z-30">
                 <div class="space-y-8">
-                    <!-- الشعار والهوية البصرية الراقية في أعلى القائمة الجانبية -->
+                    <!-- الشعار والهوية البصرية الراقية -->
                     <div class="flex items-center space-x-3 space-x-reverse pb-6 border-b border-white/5">
                         <div class="p-2 bg-emerald-500/10 rounded-xl text-emerald-400 border border-emerald-500/20">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -62,8 +86,9 @@
                         </div>
                     </div>
 
-                    <!-- روابط التنقل السريعة والمصممة بأيقونات مخصصة لكل دور -->
+                    <!-- روابط التنقل السريعة والثرية والمكتملة (الآن العدادات تعمل حياً بالكامل!) -->
                     <nav class="space-y-1">
+                        <!-- 1. لوحة التحكم الرئيسية -->
                         <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl transition-all {{ request()->routeIs('dashboard') ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-950/20' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
                             <svg class="w-4 h-4 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z" />
@@ -71,8 +96,9 @@
                             لوحة التحكم الرئيسية
                         </a>
 
+                        <!-- 2. إضافة إعلان فائض (تظهر للمتبرع فقط) -->
                         @if(Auth::user()->role === 'donor' && Auth::user()->status === 'active')
-                            <a href="{{ route('listings.create') }}" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl transition-all text-slate-400 hover:bg-white/5 hover:text-white">
+                            <a href="{{ route('listings.create') }}" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl transition-all {{ request()->routeIs('listings.create') ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-950/20' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
                                 <svg class="w-4 h-4 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                                 </svg>
@@ -80,22 +106,46 @@
                             </a>
                         @endif
 
-                        <!-- مسارات المساعدة والدعم الفني للمستخدمين -->
+                        <!-- 3. لوحة الصدارة الخضراء -->
+                        <a href="{{ route('leaderboard') }}" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl transition-all {{ request()->routeIs('leaderboard') ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-950/20' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                            <svg class="w-4 h-4 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            لوحة الصدارة الخضراء
+                        </a>
+
+                        <!-- 4. مركز الرسائل الفورية الموحد (الآن العداد الأحمر يعمل حياً وتلقائياً في الخلفية!) [2, 6] -->
+                        <a href="{{ route('chat.index') }}" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl transition-all {{ request()->routeIs('chat.index') ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-950/20' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                            <svg class="w-4 h-4 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                            <span class="flex-grow text-right">مركز الرسائل الموحد</span>
+                            
+                            <!-- العداد الأحمر اللحظي المربوط بالنطاق العام لـ unreadMessagesCount [6] -->
+                            <span x-show="unreadMessagesCount > 0" x-text="unreadMessagesCount" class="mr-auto bg-rose-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full animate-pulse" style="display: none;"></span>
+                        </a>
+
+                        <!-- 5. الإعدادات والملف الشخصي -->
+                        <a href="{{ route('profile.edit') }}" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl transition-all {{ request()->routeIs('profile.edit') ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-950/20' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                            <svg class="w-4 h-4 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            الإعدادات والملف الشخصي
+                        </a>
+
+                        <!-- 6. الدليل الإرشادي والمساعدة -->
                         <a href="#" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all">
                             <svg class="w-4 h-4 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13" />
                             </svg>
-                            مركز المساعدة والدعم
+                            الدليل ومستندات المساعدة
                         </a>
                     </nav>
                 </div>
 
                 <!-- ملف المستخدم وتسجيل الخروج في أسفل القائمة الجانبية -->
                 <div class="pt-6 border-t border-white/5 flex flex-col space-y-4">
-                    
-                    <!-- =========================================================
-                         جعل بطاقة المستخدم تفاعلية بالكامل للتحويل لصفحة البروفايل عند الضغط
-                    ========================================================== -->
                     <a href="{{ route('profile.edit') }}" class="flex items-center space-x-3 space-x-reverse p-2 hover:bg-white/5 rounded-xl transition-all group">
                         @if(Auth::user()->profile?->avatar)
                             <img class="w-9 h-9 rounded-xl object-cover border border-emerald-500/20 shadow-inner group-hover:scale-105 transition-transform" src="{{ asset('storage/' . Auth::user()->profile->avatar) }}" alt="{{ Auth::user()->name }}">
@@ -110,13 +160,11 @@
                         </div>
                     </a>
 
-                    <!-- فورم تسجيل الخروج الآمن بـ POST لمنع أي أخطاء -->
                     <form method="POST" action="{{ route('logout') }}" id="logout-form" class="hidden">
                         @csrf
                     </form>
                     
-                    <!-- زر تسجيل الخروج التفاعلي -->
-                    <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="flex items-center px-4 py-2.5 text-xs font-bold text-rose-400 hover:bg-rose-500/10 rounded-xl transition-all">
+                    <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="flex items-center px-4 py-2.5 text-xs font-bold text-rose-400 hover:bg-rose-50/10 rounded-xl transition-all">
                         <svg class="w-4 h-4 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
@@ -130,7 +178,7 @@
             ========================================================== -->
             <div class="flex-grow flex flex-col min-h-screen overflow-hidden">
                 
-                <!-- الترويسة العلوية الفخمة (Top Header) -->
+                <!-- الترويسة العلوية الفخمة -->
                 <header class="bg-white border-b border-slate-100 px-8 py-4 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0 z-20">
                     <div>
                         @if (isset($header))
@@ -140,27 +188,18 @@
                         @endif
                     </div>
 
-                    <!-- أزرار الإجراءات وحالة الحساب الشخصي للمستخدم بوجود جرس الإشعارات اللحظي الحقيقي -->
+                    <!-- أزرار الإجراءات مع جرس الإشعارات اللحظي الموروث من النطاق العام -->
                     <div class="flex items-center space-x-4 space-x-reverse">
                         
-                        <!-- جرس الإشعارات اللحظي المطور بالكامل بـ Alpine.js و Smart Polling -->
-                        <div x-data="{ 
-                            open: false, 
-                            unreadCount: {{ Auth::user()->unreadNotifications->count() }},
-                            notifications: [],
-                            fetchNotifications() {
-                                fetch('{{ route('api.notifications.unread') }}')
-                                    .then(response => response.json())
-                                    .then(data => {
-                                        this.unreadCount = data.count;
-                                        this.notifications = data.notifications;
-                                    })
-                                    .catch(error => console.error('Error fetching notifications:', error));
-                            }
-                        }" 
-                        x-init="fetchNotifications(); setInterval(() => fetchNotifications(), 5000)" 
-                        class="relative z-40">
-                            
+                        <!-- إظهار وسام الاستدامة البيئي للمتبرع في الترويسة -->
+                        @if(Auth::user()->role === 'donor')
+                            <a href="{{ route('leaderboard') }}" class="{{ Auth::user()->green_badge['class'] }} px-3 py-1.5 rounded-full text-[10px] font-black tracking-wide animate-pulse hover:scale-105 transition-transform">
+                                🏆 {{ Auth::user()->green_badge['name'] }}
+                            </a>
+                        @endif
+
+                        <!-- جرس الإشعارات اللحظي (يرث متغير open و unreadCount والمصفوفة من الحاضن الأكبر) [6] -->
+                        <div class="relative z-40">
                             <!-- زر الجرس المطور -->
                             <button @click="open = !open" class="p-2 text-slate-400 hover:text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all relative focus:outline-none">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -179,6 +218,7 @@
                                 </div>
                                 
                                 <div class="max-h-60 overflow-y-auto divide-y divide-slate-50">
+                                    <!-- مصفوفة تكرار الإشعارات بـ Alpine.js لتعرض الإشعارات الحية فور وصولها -->
                                     <template x-for="notification in notifications" :key="notification.id">
                                         <a :href="'/notifications/' + notification.id + '/read'" class="block px-4 py-3 hover:bg-slate-50 transition-colors border-r-2 border-transparent hover:border-emerald-500">
                                             <p class="text-xs text-slate-700 leading-relaxed font-bold" x-text="notification.message"></p>

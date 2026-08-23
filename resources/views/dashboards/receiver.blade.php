@@ -16,12 +16,12 @@
         </div>
     @endif
 
-    <!-- 1. قسم تتبع الشحنات الحالية -->
+    <!-- 1. قسم تتبع الشحنات الحالية (الخط الزمني والدردشة الثلاثية المشتركة) -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
         <h3 class="text-lg font-bold text-slate-900 mb-6">تتبع شحناتنا الحالية ومتابعة وصولها</h3>
         
         @php
-            $myReservedListings = \App\Models\Listing::with(['user.profile', 'driver.profile'])
+            $myReservedListings = \App\Models\Listing::with(['user.profile', 'driver.profile', 'items'])
                 ->where('receiver_id', Auth::user()->id)
                 ->whereIn('status', ['reserved', 'picked_up'])
                 ->get();
@@ -32,6 +32,8 @@
         @else
             <div class="grid grid-cols-1 gap-6">
                 @foreach($myReservedListings as $listing)
+                    
+                    <!-- البطاقة اللوجستية التفاعلية المشحونة بـ Alpine.js للاستعلام التلقائي اللحظي في الخلفية -->
                     <div 
                         x-data="{ 
                             status: '{{ $listing->status }}',
@@ -102,7 +104,36 @@
                             </div>
                         </div>
 
-                        <!-- الخط الزمني اللوجستي المطور -->
+                        <!-- سلة الأطعمة الفرعية المشمولة بالشحنة بالتفصيل -->
+                        @if($listing->items->count() > 0)
+                            <div class="p-4 bg-white border border-slate-100 rounded-2xl space-y-3">
+                                <p class="text-xs font-bold text-slate-400 flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 ml-1.5 animate-pulse"></span>
+                                    سلة الأطعمة الفرعية المشمولة بالشحنة ({{ $listing->items->count() }} أصناف):
+                                </p>
+                                <div class="divide-y divide-slate-100">
+                                    @foreach($listing->items as $subItem)
+                                        <div class="py-2.5 flex justify-between items-center text-xs">
+                                            <div class="space-y-0.5">
+                                                <span class="font-extrabold text-slate-800 block">{{ $subItem->title }}</span>
+                                                <span class="text-[9px] text-slate-400 font-bold">التصنيف: 
+                                                    @if($subItem->category === 'cooked') مطبوخ
+                                                    @elseif($subItem->category === 'dry') جاف ومعلب
+                                                    @elseif($subItem->category === 'fresh') طازج
+                                                    @endif
+                                                </span>
+                                            </div>
+                                            <div class="text-left space-y-0.5 font-semibold">
+                                                <span class="text-emerald-600 block">{{ $subItem->quantity }}</span>
+                                                <span class="text-[9px] text-slate-400 block">صالح لغاية: {{ $subItem->expiry_time->format('Y-m-d H:i') }}</span>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        <!-- الخط الزمني -->
                         <div class="relative py-6">
                             <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1 bg-slate-100 rounded-full z-0"></div>
                             <div class="absolute right-4 top-1/2 -translate-y-1/2 h-1 bg-emerald-500 rounded-full transition-all duration-700 z-0" 
@@ -140,7 +171,82 @@
                         <div x-show="status === 'picked_up'" x-transition class="mt-4 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl text-center space-y-1" style="display: none;">
                             <p class="text-xs text-emerald-800 font-bold">🔐 رمز تأكيد تسليم الشحنة للمندوب</p>
                             <p class="text-3xl font-black text-emerald-600 tracking-widest">{{ $listing->verification_code }}</p>
-                            <p class="text-[9px] text-emerald-500 font-semibold">يرجى تزويد المندوب بهذا الرمز عند وصوله وتسليمكم الوجبات ليتمكن من إنهاء مهمة التوصيل بنجاح [6].</p>
+                            <p class="text-[9px] text-emerald-500 font-semibold">يرجى تزويد المندوب بهذا الرمز عند وصوله وتسليمكم الوجبات ليتمكن من إنهاء مهمة التوصيل بنجاح.</p>
+                        </div>
+
+                        <!-- =========================================================
+                             [ميزة المحادثة الفورية بـ Alpine.js للجمعية مع المندوب والمتبرع تلقائياً] [2, 6]
+                        ========================================================== -->
+                        <div x-show="driverId" x-data="{
+                            chatOpen: false,
+                            newMessage: '',
+                            chatMessages: [],
+                            fetchMessages() {
+                                if (!this.chatOpen) return;
+                                fetch('/listings/{{ $listing->id }}/messages')
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        this.chatMessages = data;
+                                        this.$nextTick(() => {
+                                            var chatArea = document.getElementById('chat-area-{{ $listing->id }}');
+                                            if (chatArea) chatArea.scrollTop = chatArea.scrollHeight;
+                                        });
+                                    });
+                            },
+                            sendMessage() {
+                                if (this.newMessage.trim() === '') return;
+                                fetch('/listings/{{ $listing->id }}/messages', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name=&quot;csrf-token&quot;]').getAttribute('content')
+                                    },
+                                    body: JSON.stringify({ message: this.newMessage })
+                                })
+                                .then(response => response.json())
+                                .then(msg => {
+                                    this.newMessage = '';
+                                    this.fetchMessages();
+                                });
+                            }
+                        }"
+                        x-init="$watch('chatOpen', value => { if (value) { fetchMessages(); setInterval(() => fetchMessages(), 3500); } })"
+                        class="border-t border-slate-200/60 pt-4"
+                        >
+                            <button type="button" @click="chatOpen = !chatOpen" class="w-full flex justify-between items-center px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">
+                                <span class="flex items-center">💬 فتح غرفة التنسيق الميداني والدردشة الثلاثية المشتركة</span>
+                                <span x-text="chatOpen ? '▲ إغلاق' : '▼ فتح'"></span>
+                            </button>
+
+                            <div x-show="chatOpen" x-transition class="mt-4 border border-slate-200 rounded-2xl p-4 bg-white space-y-4" style="display: none;">
+                                <!-- دليل الغرفة الثلاثية الفخم للتواصل اللوجستي المتكامل -->
+                                <div class="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 flex flex-wrap gap-4 text-[10px] font-bold text-slate-500">
+                                    <span class="text-emerald-700">🏨 المتبرع: {{ $listing->user?->profile?->organization_name ?? $listing->user?->name }}</span>
+                                    <span class="text-blue-700">🕌 الجمعية (أنتم)</span>
+                                    <span class="text-indigo-700">🚚 المندوب: <span x-text="driverName"></span></span>
+                                </div>
+
+                                <div id="chat-area-{{ $listing->id }}" class="max-h-48 overflow-y-auto space-y-3 p-1 flex flex-col scroll-smooth">
+                                    <template x-for="msg in chatMessages" :key="msg.id">
+                                        <div :class="msg.is_me ? 'self-start text-right' : 'self-end text-left'" class="max-w-[75%] space-y-0.5">
+                                            <p class="text-[9px] text-slate-400 font-bold" x-text="msg.user_name"></p>
+                                            <div :class="msg.is_me ? 'bg-emerald-600 text-white rounded-br-none' : 'bg-slate-100 text-slate-800 rounded-bl-none'" class="px-3.5 py-2 rounded-2xl text-xs font-semibold leading-relaxed shadow-sm">
+                                                <span x-text="msg.message"></span>
+                                            </div>
+                                            <span class="text-[8px] text-slate-400 font-semibold block" x-text="msg.time"></span>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                                    <input type="text" x-model="newMessage" @keydown.enter.prevent="sendMessage()" placeholder="اكتب رسالتك الميدانية للتنسيق مع المتبرع والسائق..." class="flex-grow border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl text-xs py-2 px-3 bg-slate-50 font-bold">
+                                    <button type="button" @click="sendMessage()" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-colors">
+                                        <svg class="w-4 h-4 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                     </div>
@@ -149,19 +255,19 @@
         @endif
     </div>
 
-    <!-- 2. قسم تصفح وحجز الوجبات المتاحة حالياً (تم إعادة تفعيل الخريطة المؤمنة الارتفاع يدوياً) [10] -->
+    <!-- 2. قسم تصفح وحجز الوجبات المتاحة حالياً -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
         <h3 class="text-lg font-bold text-slate-900 mb-2">التبرعات وفائض الأطعمة المتاحة حالياً</h3>
         <p class="text-xs text-slate-400 mb-4">عرض جغرافي حي على الخريطة التفاعلية للوجبات المتاحة حالياً حول منطقتك وسهولة حجزها.</p>
 
         @php
-            $availableListings = \App\Models\Listing::with(['user.profile'])
+            $availableListings = \App\Models\Listing::with(['user.profile', 'items'])
                 ->where('status', 'available')
                 ->orderBy('created_at', 'desc')
                 ->get();
         @endphp
 
-        <!-- [تأمين الأبعاد الثابتة يدوياً لمنع الاختفاء التام للخريطة] [10] -->
+        <!-- حاوية الخريطة اللوجستية المدمجة -->
         @if(!$availableListings->isEmpty())
             <div id="map" style="height: 320px; min-height: 320px; width: 100%;" class="rounded-2xl border border-slate-100 shadow-sm z-10 mb-6 relative"></div>
         @endif
@@ -198,9 +304,24 @@
                                 </span>
                             </div>
 
-                            <p class="text-xs text-slate-400 mt-1">الجهة المتبرعة: {{ $availableListing->user?->profile?->organization_name ?? $availableListing->user?->name }}</p>
+                            <p class="text-xs text-slate-400 mt-2">الجهة المتبرعة: {{ $availableListing->user?->profile?->organization_name ?? $availableListing->user?->name }}</p>
                             <p class="text-sm text-gray-700 mt-3 whitespace-pre-line leading-relaxed">{{ $availableListing->description ?? 'لا يوجد وصف إضافي.' }}</p>
                             
+                            <!-- [تكامل سلة الأغذية]: عرض تفاصيل السلة الكاملة للجمعية قبل حجزها! -->
+                            @if($availableListing->items->count() > 1)
+                                <div class="mt-4 p-4 bg-white border border-slate-200/50 rounded-2xl space-y-2">
+                                    <p class="text-[10px] font-bold text-slate-400">📦 سلة الأطعمة المتاحة بداخل الشحنة:</p>
+                                    <div class="divide-y divide-slate-100">
+                                        @foreach($availableListing->items as $subItem)
+                                            <div class="py-1.5 flex justify-between items-center text-xs">
+                                                <span class="font-extrabold text-slate-700">{{ $subItem->title }}</span>
+                                                <span class="text-emerald-600 font-bold">{{ $subItem->quantity }}</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
                             <div class="mt-4 space-y-2 text-xs text-slate-500">
                                 <div class="flex items-center">🕒 صالح حتى: {{ $availableListing->expiry_time->format('Y-m-d H:i') }} ({{ $availableListing->expiry_time->diffForHumans() }})</div>
                                 <div class="flex items-center">📍 عنوان التواجد: {{ $availableListing->address }}</div>
@@ -235,12 +356,12 @@
         @endif
     </div>
 
-    <!-- 3. سجل المواد والوجبات المستلمة سابقاً (محدث بضبط المحاذاة التامة للـ 6 أعمدة) -->
+    <!-- 3. سجل المواد والوجبات المستلمة سابقاً -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
         <h3 class="text-lg font-bold text-slate-900 mb-4">سجل الوجبات والمواد المستلمة سابقاً</h3>
         
         @php
-            $myCompletedListings = \App\Models\Listing::with(['user.profile', 'driver.profile'])
+            $myCompletedListings = \App\Models\Listing::with(['user.profile', 'driver.profile', 'items'])
                 ->where('receiver_id', Auth::user()->id)
                 ->where('status', 'completed')
                 ->orderBy('updated_at', 'desc')
@@ -254,12 +375,12 @@
                 <table class="min-w-full divide-y divide-slate-100 text-right">
                     <thead class="bg-slate-50/50">
                         <tr>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الوجبة المستلمة</th>
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الوجبة الشحنة</th>
                             <th class="px-6 py-4 text-xs font-bold text-slate-500">الجهة المتبرعة والمندوب</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الكمية الموفرة</th>
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الأصناف الموفرة</th>
                             <th class="px-6 py-4 text-xs font-bold text-slate-500">تاريخ الاستلام الفعلي</th>
                             <th class="px-6 py-4 text-xs font-bold text-slate-500">الحالة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الإيصال والتوثيق</th> <!-- العمود السادس -->
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الإيصال والتوثيق</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-slate-100">
@@ -274,7 +395,11 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-400 font-medium">{{ $completedListing->quantity }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-xs text-slate-500 space-y-1 font-semibold">
+                                    @foreach($completedListing->items as $subItem)
+                                        <p>📍 {{ $subItem->title }} ({{ $subItem->quantity }})</p>
+                                    @endforeach
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-400 font-medium">{{ $completedListing->updated_at->format('Y-m-d H:i') }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">تم التسليم بنجاح</span>
