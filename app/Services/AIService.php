@@ -26,9 +26,7 @@ class AIService
         }
 
         try {
-            // استخدام withoutVerifying() لتخطي فحص الأمان المحلي لـ SSL وحل مشكلة الاتصال [10]
-            $response = Http::withoutVerifying()
-                ->withToken($this->apiKey)
+            $response = Http::withToken($this->apiKey)
                 ->timeout(12)
                 ->post('https://api.openai.com/v1/chat/completions', [
                     'model' => 'gpt-4o-mini',
@@ -83,9 +81,7 @@ class AIService
             $imageData = base64_encode(file_get_contents($imageFile->getRealPath()));
             $mimeType = $imageFile->getClientMimeType();
 
-            // استخدام withoutVerifying() لتخطي فحص الأمان المحلي لـ SSL وحل مشكلة الاتصال البصري [10]
-            $response = Http::withoutVerifying()
-                ->withToken($this->apiKey)
+            $response = Http::withToken($this->apiKey)
                 ->timeout(25)
                 ->post('https://api.openai.com/v1/chat/completions', [
                     'model' => 'gpt-4o-mini',
@@ -156,8 +152,7 @@ class AIService
         }
 
         try {
-            $response = Http::withoutVerifying()
-                ->withToken($this->apiKey)
+            $response = Http::withToken($this->apiKey)
                 ->timeout(20)
                 ->post('https://api.openai.com/v1/chat/completions', [
                     'model' => 'gpt-4o-mini',
