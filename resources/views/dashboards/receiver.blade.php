@@ -16,7 +16,7 @@
         </div>
     @endif
 
-    <!-- 1. قسم تتبع الشحنات الحالية (الخط الزمني والدردشة الثلاثية المشتركة) -->
+    <!-- 1. قسم تتبع الشحنات الحالية -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
         <h3 class="text-lg font-bold text-slate-900 mb-6">تتبع شحناتنا الحالية ومتابعة وصولها</h3>
         
@@ -33,7 +33,6 @@
             <div class="grid grid-cols-1 gap-6">
                 @foreach($myReservedListings as $listing)
                     
-                    <!-- البطاقة اللوجستية التفاعلية المشحونة بـ Alpine.js للاستعلام التلقائي اللحظي في الخلفية -->
                     <div 
                         x-data="{ 
                             status: '{{ $listing->status }}',
@@ -104,7 +103,7 @@
                             </div>
                         </div>
 
-                        <!-- سلة الأطعمة الفرعية المشمولة بالشحنة بالتفصيل -->
+                        <!-- سلة الأطعمة الفرعية المشمولة بالشحنة -->
                         @if($listing->items->count() > 0)
                             <div class="p-4 bg-white border border-slate-100 rounded-2xl space-y-3">
                                 <p class="text-xs font-bold text-slate-400 flex items-center">
@@ -174,9 +173,7 @@
                             <p class="text-[9px] text-emerald-500 font-semibold">يرجى تزويد المندوب بهذا الرمز عند وصوله وتسليمكم الوجبات ليتمكن من إنهاء مهمة التوصيل بنجاح.</p>
                         </div>
 
-                        <!-- =========================================================
-                             [ميزة المحادثة الفورية بـ Alpine.js للجمعية مع المندوب والمتبرع تلقائياً] [2, 6]
-                        ========================================================== -->
+                        <!-- ميزة المحادثة الفورية بـ Alpine.js للجمعية مع المندوب والمتبرع تلقائياً -->
                         <div x-show="driverId" x-data="{
                             chatOpen: false,
                             newMessage: '',
@@ -219,7 +216,6 @@
                             </button>
 
                             <div x-show="chatOpen" x-transition class="mt-4 border border-slate-200 rounded-2xl p-4 bg-white space-y-4" style="display: none;">
-                                <!-- دليل الغرفة الثلاثية الفخم للتواصل اللوجستي المتكامل -->
                                 <div class="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 flex flex-wrap gap-4 text-[10px] font-bold text-slate-500">
                                     <span class="text-emerald-700">🏨 المتبرع: {{ $listing->user?->profile?->organization_name ?? $listing->user?->name }}</span>
                                     <span class="text-blue-700">🕌 الجمعية (أنتم)</span>
@@ -304,7 +300,7 @@
                                 </span>
                             </div>
 
-                            <p class="text-xs text-slate-400 mt-2">الجهة المتبرعة: {{ $availableListing->user?->profile?->organization_name ?? $availableListing->user?->name }}</p>
+                            <p class="text-xs text-slate-400 mt-1">الجهة المتبرعة: {{ $availableListing->user?->profile?->organization_name ?? $availableListing->user?->name }}</p>
                             <p class="text-sm text-gray-700 mt-3 whitespace-pre-line leading-relaxed">{{ $availableListing->description ?? 'لا يوجد وصف إضافي.' }}</p>
                             
                             <!-- [تكامل سلة الأغذية]: عرض تفاصيل السلة الكاملة للجمعية قبل حجزها! -->
@@ -357,7 +353,7 @@
     </div>
 
     <!-- 3. سجل المواد والوجبات المستلمة سابقاً -->
-    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
+    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6" x-data="{ openRateModal: false, activeListingId: null, rateeDonorId: null, rateeDriverId: null, driverName: '' }">
         <h3 class="text-lg font-bold text-slate-900 mb-4">سجل الوجبات والمواد المستلمة سابقاً</h3>
         
         @php
@@ -404,10 +400,16 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">تم التسليم بنجاح</span>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold">
+                                
+                                <!-- أزرار الإجراءات للجمعية -->
+                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold flex items-center space-x-2 space-x-reverse h-full pt-6">
                                     <a href="{{ route('listings.receipt', $completedListing->id) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">
                                         📋 إيصال الاستلام
                                     </a>
+
+                                    <button type="button" @click="activeListingId = {{ $completedListing->id }}; rateeDonorId = {{ $completedListing->user_id }}; rateeDriverId = {{ $completedListing->driver_id ?? 'null' }}; driverName = '{{ $completedListing->driver?->name ?? '' }}'; openRateModal = true" class="inline-flex items-center px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg transition-colors focus:outline-none">
+                                        ⭐ تقييم التجربة
+                                    </button>
                                 </td>
                             </tr>
                         @endforeach
@@ -415,6 +417,82 @@
                 </table>
             </div>
         @endif
+
+        <!-- =========================================================
+             مودال التقييم الذهبي التفاعلي للجمعية الخيرية بـ Alpine.js
+        ========================================================== -->
+        <div x-show="openRateModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+            <div class="bg-white rounded-3xl max-w-md w-full border border-slate-100 p-8 shadow-2xl relative text-right space-y-6">
+                
+                <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                    <h4 class="text-md font-bold text-slate-900 flex items-center">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ml-2 animate-pulse"></span>
+                        ⭐ تقييم تجربة الاستلام والتوصيل
+                    </h4>
+                    <button type="button" @click="openRateModal = false" class="text-slate-400 hover:text-slate-600 font-bold text-lg focus:outline-none">✕</button>
+                </div>
+
+                <!-- [تأكيد التعديل الفني]: النموذج يرسل للرابط الثابت مع الـ Hidden Input لتمرير قيم Alpine بنجاح! [8] -->
+                <form method="POST" action="{{ route('listings.rate') }}" class="space-y-6">
+                    @csrf
+                    
+                    <!-- حقل تعريف المعاملة المخفي والمربوط بـ Alpine [8] -->
+                    <input type="hidden" name="listing_id" :value="activeListingId">
+
+                    <!-- 1. تقييم الجهة المتبرعة (المرسل) -->
+                    <div class="space-y-3" x-data="{ donorStars: 0 }">
+                        <label class="text-xs font-bold text-slate-700 block">1. تقييم جودة وتغليف الطعام (الجهة المتبرعة)</label>
+                        <div class="flex justify-center space-x-2 space-x-reverse pt-1">
+                            <template x-for="i in 5">
+                                <button type="button" @click="donorStars = i; $refs.donorInput.value = i" class="focus:outline-none transition-transform hover:scale-115">
+                                    <svg :class="donorStars >= i ? 'text-amber-400 fill-current' : 'text-slate-200'" class="w-8 h-8 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.364 1.25 1.118 1.836l-3.971 2.884a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.971-2.884a1 1 0 00-1.18 0l-3.97 2.884c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118L2.05 11.127c-.246-.586.157-1.836 1.118-1.836h4.907a1 1 0 00.95-.69l1.519-4.674z" />
+                                    </svg>
+                                </button>
+                            </template>
+                        </div>
+                        <input type="hidden" x-ref="donorInput" name="ratings[0][rating]" required>
+                        <!-- تم تعديل الرمز المزدوج هنا ليعمل بنجاح [6] -->
+                        <input type="hidden" name="ratings[0][ratee_id]" :value="rateeDonorId">
+                        <input type="hidden" name="ratings[0][type]" value="donor_by_receiver">
+
+                        <div>
+                            <textarea name="ratings[0][comment]" rows="2" class="block w-full border-slate-200 rounded-xl text-xs" placeholder="اكتب مراجعتك حول جودة وتغليف الطعام (اختياري)..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 2. تقييم المندوب (يظهر فقط إذا كان هناك سائق مكلف بالطلب) -->
+                    <div class="space-y-3 pt-4 border-t border-slate-100" x-show="rateeDriverId" x-data="{ driverStars: 0 }" style="display: none;">
+                        <label class="text-xs font-bold text-slate-700 block">2. تقييم سرعة وتعامل المندوب (<span x-text="driverName"></span>)</label>
+                        <div class="flex justify-center space-x-2 space-x-reverse pt-1">
+                            <template x-for="i in 5">
+                                <button type="button" @click="driverStars = i; $refs.driverInput.value = i" class="focus:outline-none transition-transform hover:scale-115">
+                                    <svg :class="driverStars >= i ? 'text-amber-400 fill-current' : 'text-slate-200'" class="w-8 h-8 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.364 1.25 1.118 1.836l-3.971 2.884a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.971-2.884a1 1 0 00-1.18 0l-3.97 2.884c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118L2.05 11.127c-.246-.586.157-1.836 1.118-1.836h4.907a1 1 0 00.95-.69l1.519-4.674z" />
+                                    </svg>
+                                </button>
+                            </template>
+                        </div>
+                        <input type="hidden" x-ref="driverInput" name="ratings[1][rating]" required>
+                        <!-- تم تعديل الرمز المزدوج هنا ليعمل بنجاح [6] -->
+                        <input type="hidden" name="ratings[1][ratee_id]" :value="rateeDriverId">
+                        <input type="hidden" name="ratings[1][type]" value="driver_by_receiver">
+
+                        <div>
+                            <textarea name="ratings[1][comment]" rows="2" class="block w-full border-slate-200 rounded-xl text-xs" placeholder="اكتب مراجعتك حول سرعة وأدب المندوب (اختياري)..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md shadow-amber-100 transition-all">
+                            ✓ إرسال التقييمات
+                        </button>
+                        <button type="button" @click="openRateModal = false" class="text-xs font-bold text-slate-500 hover:text-slate-800">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
     </div>
 
 </div>

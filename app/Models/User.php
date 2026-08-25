@@ -98,4 +98,23 @@ class User extends Authenticatable
             'class' => 'bg-gray-50 text-gray-500 border border-gray-200'
         ];
     }
+
+
+    /**
+     * [تحديث أمني لوجستي]: حساب متوسط التقييم الحقيقي للمستخدم بالنجوم [1]
+     */
+    public function getAverageRatingAttribute(): float
+    {
+        // نقوم بحساب متوسط حقل rating من جدول التقييمات لهذا المستخدم كـ ratee
+        $avg = \App\Models\Rating::where('ratee_id', $this->id)->avg('rating');
+        return $avg ? round((float)$avg, 1) : 0.0; // إرجاع القيمة ككسر عشري مثل 4.8 أو 0.0
+    }
+
+    /**
+     * [تحديث أمني لوجستي]: حساب عدد التقييمات الإجمالي الذي حصل عليه المستخدم [1]
+     */
+    public function getRatingsCountAttribute(): int
+    {
+        return \App\Models\Rating::where('ratee_id', $this->id)->count();
+    }
 }

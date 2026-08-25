@@ -52,7 +52,7 @@
                 .then(response => response.json())
                 .then(msg => {
                     this.newMessage = '';
-                    this.fetchMessages(); // تحديث فوري للقائمة
+                    this.fetchMessages(); // تحديث القائمة فورياً
                 });
             }
         }"
@@ -67,29 +67,26 @@
         <aside class="w-full md:w-80 border-l border-slate-100 p-6 flex flex-col space-y-4 shrink-0 bg-slate-50/30">
             <div class="pb-2 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-800">الأعضاء النشطين للتنسيق</h3>
-                <p class="text-[10px] text-slate-400 mt-1">اضغط على أي عضو لبدء محادثة فردية آمنة ومباشرة معه [6].</p>
+                <p class="text-[10px] text-slate-400 mt-1">اضغط على أي عضو لبدء محادثة معه، أو اضغط أيقونة العين لعرض بروفايله وتقييماته [6].</p>
             </div>
 
-            <!-- قائمة جهات الاتصال بالتكرار -->
+            <!-- قائمة جهات الاتصال بالتكرار المأمن تداخل الضغط -->
             <div class="space-y-2 overflow-y-auto max-h-[380px] pr-1">
                 @foreach($contacts as $contact)
                     @php
-                        // تجهيز مسار الأفتار أو الحرف الأول
                         $avatarUrl = $contact->profile?->avatar ? asset('storage/' . $contact->profile->avatar) : '';
                         $initial = mb_substr($contact->name, 0, 1);
-                        
-                        // تجهيز مسمى الدور
                         $roleName = $contact->role === 'donor' ? 'جهة متبرعة' : ($contact->role === 'receiver' ? 'جمعية مستلمة' : 'مندوب توصيل');
                         $roleClass = $contact->role === 'donor' ? 'bg-emerald-50 text-emerald-700' : ($contact->role === 'receiver' ? 'bg-blue-50 text-blue-700' : 'bg-indigo-50 text-indigo-700');
                     @endphp
                     
-                    <!-- تحديث الزر ليعرض العداد الأحمر بجانب الاسم فوراً للرسائل غير المقروءة [6] -->
-                    <button type="button" 
-                            @click="selectContact({{ $contact->id }}, '{{ $contact->name }}', '{{ $roleName }}', '{{ $avatarUrl }}')"
-                            :class="activeContact === {{ $contact->id }} ? 'bg-emerald-50/50 border-emerald-500/20' : 'hover:bg-slate-100/50 border-transparent'"
-                            class="w-full flex items-center justify-between p-3 rounded-2xl border text-right transition-all group focus:outline-none"
+                    <!-- حوّلنا الزر لحاوية div لتجنب تداخل الضغط بين الشات والبروفايل المفتوح [6] -->
+                    <div :class="activeContact === {{ $contact->id }} ? 'bg-emerald-50/50 border-emerald-500/20' : 'hover:bg-slate-100/50 border-transparent'"
+                         class="w-full flex items-center justify-between p-3 rounded-2xl border transition-all group"
                     >
-                        <div class="flex items-center">
+                        <!-- الجزء الأيمن: عند الضغط عليه يفتح الشات [6] -->
+                        <div class="flex items-center cursor-pointer flex-grow" 
+                             @click="selectContact({{ $contact->id }}, '{{ $contact->name }}', '{{ $roleName }}', '{{ $avatarUrl }}')">
                             <!-- الصورة الشخصية -->
                             <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-emerald-100/50 text-emerald-600 font-extrabold text-sm border border-emerald-500/10">
                                 @if($contact->profile?->avatar)
@@ -100,41 +97,51 @@
                             </div>
                             
                             <div class="mr-3 space-y-1">
-                                <p class="text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">{{ $contact->name }}</p>
+                                <p class="text-xs font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">{{ $contact->name }}</p>
                                 <span class="px-2 py-0.5 text-[8px] font-bold rounded-md {{ $roleClass }}">{{ $roleName }}</span>
                             </div>
                         </div>
 
-                        <!-- [عرض عداد الرسائل غير المقروءة الخاص بهذا العضو]: يختفي تلقائياً بمجرد فتح الشات معه وتصفيره [6] -->
-                        @if($contact->unread_messages_count > 0)
-                            <span x-show="activeContact !== {{ $contact->id }}" class="bg-rose-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shrink-0 animate-pulse">
-                                {{ $contact->unread_messages_count }}
-                            </span>
-                        @endif
-                    </button>
+                        <!-- الجزء الأيسر: زر العين المستقل لفتح البروفايل في صفحة مستقلة [6] -->
+                        <div class="flex items-center space-x-2 space-x-reverse shrink-0 mr-2">
+                            @if($contact->unread_messages_count > 0)
+                                <span x-show="activeContact !== {{ $contact->id }}" class="bg-rose-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shrink-0 animate-pulse">
+                                    {{ $contact->unread_messages_count }}
+                                </span>
+                            @endif
+
+                            <a href="{{ route('profile.public', $contact->id) }}" class="p-1.5 hover:bg-white rounded-xl text-slate-400 hover:text-emerald-600 border border-transparent hover:border-slate-100 shadow-sm transition-all focus:outline-none" title="عرض السمعة والتقييمات">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
                 @endforeach
             </div>
         </aside>
 
         <!-- =========================================================
-             القسم الأيسر: شاشة المحادثة النشطة (تفاعلية حية بالكامل دون ريفريش) [2, 6]
+             القسم الأيسر: شاشة المحادثة النشطة (مجهز بالهيدر المربوط بـ بروفايل العضو) [6]
         ========================================================== -->
         <div class="flex-grow flex flex-col justify-between min-h-[450px]">
             
-            <!-- حالة عدم اختيار أي جهة اتصال (الشاشة الافتراضية الفخمة) -->
+            <!-- حالة عدم اختيار أي جهة اتصال -->
             <div x-show="!activeContact" class="flex-grow flex flex-col items-center justify-center p-12 text-center my-auto space-y-4">
                 <div class="p-4 bg-emerald-50 text-emerald-600 rounded-3xl animate-bounce">
                     💬
                 </div>
                 <h3 class="text-sm font-bold text-slate-800">مرحباً بك في مركز جود للرسائل الفورية</h3>
-                <p class="text-xs text-slate-400 max-w-sm leading-relaxed">اختر جهة اتصال أو أي مندوب/جمعية من القائمة الجانبية اليمنى لبدء التنسيق الميداني الآمن والمباشر معه وبث حي [2, 6].</p>
+                <p class="text-xs text-slate-400 max-w-sm leading-relaxed">اختر جهة اتصال أو أي مندوب/جمعية من القائمة الجانبية اليمنى لبدء التنسيق المباشر والآمن معه وبث حي.</p>
             </div>
 
             <!-- واجهة المحادثة النشطة المفتوحة -->
             <div x-show="activeContact" class="flex-grow flex flex-col justify-between h-full" style="display: none;">
-                <!-- هيدر المحادثة الفخم ببيانات وصور الطرف الآخر المستدعى تلقائياً -->
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center space-x-3 space-x-reverse bg-slate-50/20">
-                    <div class="w-10 h-10 rounded-xl overflow-hidden bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm border border-emerald-500/10">
+                
+                <!-- [تحديث التوجيه الفاخر]: جعل هيدر الشات بالكامل رابطاً ينقلك تلقائياً لبروفايل وسمعة العضو المفتوح [6] -->
+                <a :href="'/users/' + activeContact + '/profile'" class="px-6 py-4 border-b border-slate-100 flex items-center space-x-3 space-x-reverse bg-slate-50/20 hover:bg-slate-100/50 border-r-4 border-transparent hover:border-emerald-500 cursor-pointer transition-all group z-10">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm border border-emerald-500/10 group-hover:scale-105 transition-transform shrink-0">
                         <template x-if="activeContactAvatar">
                             <img class="w-full h-full object-cover" :src="activeContactAvatar" alt="Avatar">
                         </template>
@@ -142,17 +149,17 @@
                             <span x-text="activeContactName.substring(0, 1)"></span>
                         </template>
                     </div>
-                    <div>
-                        <h4 class="text-sm font-extrabold text-slate-900" x-text="activeContactName"></h4>
+                    <div class="mr-3">
+                        <h4 class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors" x-text="activeContactName"></h4>
                         <span class="px-2 py-0.5 text-[8px] font-bold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100 mt-1 inline-block" x-text="activeContactRole"></span>
                     </div>
-                </div>
+                </a>
 
                 <!-- ساحة عرض الرسائل الخاصة المنسقة (تتحدث وتنزول تلقائياً كل 3 ثوانٍ) -->
                 <div id="private-chat-area" class="flex-grow p-6 overflow-y-auto space-y-4 flex flex-col scroll-smooth max-h-[300px]">
                     <template x-for="msg in messages" :key="msg.id">
                         <div :class="msg.is_me ? 'self-start text-right' : 'self-end text-left'" class="max-w-[70%] space-y-0.5">
-                            <div :class="msg.is_me ? 'bg-emerald-600 text-white rounded-br-none shadow-md shadow-emerald-100' : 'bg-slate-100 text-slate-800 rounded-bl-none'" class="px-4 py-2.5 rounded-2xl text-xs font-semibold leading-relaxed">
+                            <div :class="msg.is_me ? 'bg-emerald-600 text-white rounded-br-none shadow-md shadow-emerald-100' : 'bg-slate-100 text-slate-800 rounded-bl-none'" class="px-3.5 py-2 rounded-2xl text-xs font-semibold leading-relaxed">
                                 <span x-text="msg.message"></span>
                             </div>
                             <span class="text-[8px] text-slate-400 font-semibold block" x-text="msg.time"></span>

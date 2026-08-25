@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
+use App\Models\User; // [تحديث هام]: استيراد موديل المستخدم المفقود لحل مشكلة التوجيه [1]
 
 class ProfileController extends Controller
 {
@@ -24,9 +25,6 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * تحديث بيانات الحساب والملف الشخصي بالكامل
-     */
     /**
      * تحديث بيانات الحساب والملف الشخصي بالكامل
      */
@@ -45,10 +43,8 @@ class ProfileController extends Controller
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'], // الصورة اختيارية وبحجم أقصى 2 ميجابايت
         ]);
 
-        // =========================================================
         // [كود الأمان الذاتي - Self-Healing Database State]
         // إذا كان الحساب الحالي لا يملك سطراً في جدول profiles (مثل الأدمن)، ننشئه له فوراً تلقائياً
-        // =========================================================
         if (!$user->profile) {
             $user->profile()->create([
                 'phone' => $request->phone,
@@ -81,7 +77,7 @@ class ProfileController extends Controller
 
         // 4. معالجة رفع الصورة الشخصية (الأفاتار) بآمان
         if ($request->hasFile('avatar')) {
-            // استخدام المعامل الآمن ?-> لضمان عدم حدوث انهيار حتى لو كانت القيمة null [6]
+            // استخدام المعامل الآمن ?-> للتأكد من عدم حدوث انهيار
             if ($user->profile?->avatar) {
                 Storage::disk('public')->delete($user->profile->avatar);
             }
@@ -127,7 +123,6 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        // حذف ملف الأفاتار من السيرفر قبل حذف الحساب
         if ($user->profile->avatar) {
             Storage::disk('public')->delete($user->profile->avatar);
         }
@@ -138,5 +133,31 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return Redirect::to('/');
+    }
+
+    /**
+     * عرض الصفحة الفنية الفخمة للملف الشخصي العام والسمعة المفتوحة للأعضاء [8]
+     */
+    public function publicProfile(User $user)
+    {
+        // تحميل البيانات والتقييمات الواردة لهذا المستخدم مع أصحابها [8]
+        $user->load(['profile', 'listings']);
+        
+        $receivedReviews = \App\Models\Rating::with('rater.profile')
+            ->where('ratee_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // حساب الإنجاز الكلي الحقيقي للمستخدم بناءً على دوره الفعلي في المنصة
+        $achievementsCount = 0;
+        if ($user->role === 'donor') {
+            $achievementsCount = $user->listings()->where('status', 'completed')->count();
+        } elseif ($user->role === 'receiver') {
+            $achievementsCount = \App\Models\Listing::where('receiver_id', $user->id)->where('status', 'completed')->count();
+        } elseif ($user->role === 'driver') {
+            $achievementsCount = \App\Models\Listing::where('driver_id', $user->id)->where('status', 'completed')->count();
+        }
+
+        return view('profile.public', compact('user', 'receivedReviews', 'achievementsCount'));
     }
 }

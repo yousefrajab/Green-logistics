@@ -1,9 +1,8 @@
-<!-- الكود بالكامل تحت تبويب x-data الرئيسي ليعمر المودال والـ AI بنجاح -->
 <div class="space-y-6" dir="rtl" x-data="greenReportComponent()">
     
-    <!-- إشعار النجاح عند إضافة أو تعديل أو تراجع عن إعلان -->
+    <!-- عرض إشعارات الإدارة -->
     @if(session('success'))
-        <div class="bg-emerald-50 border-r-4 border-emerald-500 p-4 rounded-xl shadow-sm shadow-emerald-50/50">
+        <div class="bg-emerald-50 border-r-4 border-emerald-500 p-4 rounded-2xl shadow-sm shadow-emerald-50/50">
             <div class="flex items-center">
                 <div class="flex-shrink-0 text-emerald-500">
                     <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -15,7 +14,7 @@
         </div>
     @endif
     @if(session('error'))
-        <div class="bg-rose-50 border-r-4 border-rose-500 p-4 rounded-xl shadow-sm">
+        <div class="bg-rose-50 border-r-4 border-rose-500 p-4 rounded-2xl shadow-sm">
             <div class="flex items-center">
                 <div class="flex-shrink-0 text-rose-500">
                     <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -27,17 +26,17 @@
         </div>
     @endif
 
-    <!-- [تكامل تقرير الأثر البيئي والاستدامة بالذكاء الاصطناعي - AI Green CSR Card] [4] -->
-    <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 p-6 rounded-2xl border border-emerald-900/40 shadow-lg text-white mb-6 flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0 relative overflow-hidden">
+    <!-- [تكامل تقرير الأثر البيئي والاستدامة بالذكاء الاصطناعي] -->
+    <div class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 p-6 rounded-3xl border border-emerald-900/40 shadow-xl text-white mb-8 flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0 relative overflow-hidden">
         <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
         
         <div class="space-y-1 relative z-10">
             <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">مبادرة الفنادق الخضراء المستدامة</span>
-            <h3 class="text-md font-bold text-white mt-2">تقرير الأثر المسؤول ومكافحة هدر الغذاء (AI Green Report)</h3>
+            <h3 class="text-lg font-bold text-white mt-2">تقرير الأثر المسؤول ومكافحة هدر الغذاء (AI Green Report)</h3>
             <p class="text-xs text-slate-400 max-w-2xl">دع الذكاء الاصطناعي يحلل إحصائيات تبرعاتك الحقيقية ويصيغ لك تقرير المسؤولية المجتمعية (CSR) الخاص بمنشأتكم فوراً لعرضه ومشاركته أمام عملائكم وحساباتكم الاجتماعية بضغطة زر [4]!</p>
         </div>
         <div class="relative z-10 shrink-0">
-            <button type="button" @click="generateReport()" class="inline-flex items-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-950/40 transition-all hover:scale-105">
+            <button type="button" @click="generateReport()" class="inline-flex items-center px-4.5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-950/40 transition-all hover:scale-105">
                 🪄 توليد تقرير الاستدامة والـ CSR
             </button>
         </div>
@@ -46,12 +45,12 @@
     <!-- كروت الإحصائيات الحديثة بتأثيرات تمرير ناعمة وبوجود زر التقرير اللطيف المدمج -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- كرت إجمالي التبرعات -->
-        <div class="bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl border border-slate-100 p-6 flex items-center justify-between">
+        <div class="premium-card p-6 flex items-center justify-between transition-all duration-300 rounded-3xl">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-slate-400">إجمالي الوجبات المتبرع بها</p>
                 <p class="text-3xl font-extrabold text-slate-800">{{ Auth::user()->listings->count() }}</p>
             </div>
-            <div class="p-3.5 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100/50">
+            <div class="p-4 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100/50 shadow-inner">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
@@ -59,12 +58,12 @@
         </div>
 
         <!-- كرت وجبات محجوزة -->
-        <div class="bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl border border-slate-100 p-6 flex items-center justify-between">
+        <div class="premium-card p-6 flex items-center justify-between transition-all duration-300 rounded-3xl">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-slate-400">وجبات محجوزة حالياً</p>
                 <p class="text-3xl font-extrabold text-amber-600">{{ Auth::user()->listings->whereIn('status', ['reserved', 'picked_up'])->count() }}</p>
             </div>
-            <div class="p-3.5 rounded-2xl bg-amber-50 text-amber-600 border border-amber-100/50">
+            <div class="p-4 rounded-2xl bg-amber-50 text-amber-600 border border-amber-100/50 shadow-inner">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -72,19 +71,19 @@
         </div>
 
         <!-- كرت عمليات مكتملة المطور والمدمج به ذكاء تقارير الاستدامة -->
-        <div class="bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl border border-slate-100 p-6 flex items-center justify-between">
+        <div class="premium-card p-6 flex items-center justify-between transition-all duration-300 rounded-3xl">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-slate-400">عمليات توصيل مكتملة</p>
                 <p class="text-3xl font-extrabold text-blue-600">{{ Auth::user()->listings->where('status', 'completed')->count() }}</p>
                 
-                <!-- يظهر زر التقرير اللطيف المتوهج هنا فقط بمجرد وجود تبرعات مكتملة لدى الفندق [4] -->
+                <!-- [دمج ذكي ورائع]: يظهر زر التقرير اللطيف المتوهج هنا فقط بمجرد وجود تبرعات مكتملة لدى الفندق [4] -->
                 @if(Auth::user()->listings->where('status', 'completed')->count() > 0)
                     <button type="button" @click="generateReport()" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-800 flex items-center mt-1 animate-pulse focus:outline-none">
                         🪄 عرض تقرير الاستدامة والـ CSR
                     </button>
                 @endif
             </div>
-            <div class="p-3.5 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100/50">
+            <div class="p-4 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100/50 shadow-inner">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -92,9 +91,7 @@
         </div>
     </div>
 
-    <!-- =========================================================
-         [إضافة إبداعية جديدة للمتبرع]: شحناتنا النشطة الحالية وغرفة التنسيق المباشرة [6]
-    ========================================================== -->
+    <!-- مادية تتبع الشحنات النشطة وغرفة التنسيق المباشرة -->
     @php
         $myActiveDonorListings = Auth::user()->listings()
             ->with(['receiver.profile', 'driver.profile'])
@@ -103,7 +100,7 @@
     @endphp
 
     @if(!$myActiveDonorListings->isEmpty())
-        <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
+        <div class="bg-white overflow-hidden shadow-sm rounded-3xl border border-slate-100 p-6">
             <h3 class="text-lg font-bold text-slate-900 mb-4">متابعة الشحنات النشطة وغرفة التنسيق اللحظي</h3>
             <div class="grid grid-cols-1 gap-6">
                 @foreach($myActiveDonorListings as $actListing)
@@ -111,12 +108,25 @@
                         <div class="flex justify-between items-center pb-2 border-b border-slate-200/50">
                             <div>
                                 <h4 class="text-sm font-extrabold text-slate-900">{{ $actListing->title }}</h4>
-                                <p class="text-[10px] text-slate-400 font-bold mt-1">الجمعية المستلمة: {{ $actListing->receiver?->profile?->organization_name ?? $actListing->receiver?->name }} | المندوب الناقل: {{ $actListing->driver?->name ?? 'بانتظار قبول مندوب' }}</p>
+                                <p class="text-[10px] text-slate-400 font-bold mt-1">الجمعية المستلمة: 
+                                    <!-- جعل اسم الجمعية قابلاً للضغط للذهاب للبروفايل العام وسمعته -->
+                                    <a href="{{ route('profile.public', $actListing->receiver_id) }}" class="underline font-bold text-slate-600 hover:text-emerald-600">
+                                        {{ $actListing->receiver?->profile?->organization_name ?? $actListing->receiver?->name }}
+                                    </a>
+                                     | المندوب الناقل: 
+                                    @if($actListing->driver_id)
+                                        <a href="{{ route('profile.public', $actListing->driver_id) }}" class="underline font-bold text-slate-600 hover:text-emerald-600">
+                                            {{ $actListing->driver?->name }}
+                                        </a>
+                                    @else
+                                        بانتظار قبول مندوب
+                                    @endif
+                                </p>
                             </div>
                             <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 animate-pulse">جاري الاستلام والتوصيل</span>
                         </div>
 
-                        <!-- دمج الشات التفاعلي الثلاثي المشترك للمتبرع للتنسيق مع المندوب والجمعية [6] -->
+                        <!-- دمج الشات التفاعلي الثلاثي المشترك للمتبرع للتنسيق -->
                         <div x-data="{
                             chatOpen: false,
                             newMessage: '',
@@ -153,17 +163,16 @@
                         x-init="$watch('chatOpen', value => { if (value) { fetchMessages(); setInterval(() => fetchMessages(), 3500); } })"
                         class="pt-2"
                         >
-                            <button type="button" @click="chatOpen = !chatOpen" class="w-full flex justify-between items-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">
+                            <button type="button" @click="chatOpen = !chatOpen" class="w-full flex justify-between items-center px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">
                                 <span class="flex items-center">💬 فتح غرف التنسيق الميداني والدردشة الثلاثية المشتركة</span>
                                 <span x-text="chatOpen ? '▲ إغلاق' : '▼ فتح'"></span>
                             </button>
 
                             <div x-show="chatOpen" x-transition class="mt-4 border border-slate-200 rounded-2xl p-4 bg-white space-y-4" style="display: none;">
-                                <!-- دليل الغرفة الثلاثية الفخم -->
                                 <div class="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 flex flex-wrap gap-4 text-[10px] font-bold text-slate-500">
                                     <span class="text-emerald-700">🏨 المتبرع (أنتم)</span>
                                     <span class="text-blue-700">🕌 الجمعية: {{ $actListing->receiver?->profile?->organization_name ?? $actListing->receiver?->name }}</span>
-                                    <span class="text-indigo-700">🚚 المندوب: {{ $actListing->driver?->name ?? 'بانتظار قبول مندوب' }}</span>
+                                    <span class="text-indigo-700">🚚 المندوب: <span x-text="driverName"></span></span>
                                 </div>
 
                                 <div id="chat-area-{{ $actListing->id }}" class="max-h-48 overflow-y-auto space-y-3 p-1 flex flex-col scroll-smooth">
@@ -195,7 +204,7 @@
     @endif
 
     <!-- جدول البيانات المنسق بالكامل -->
-    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
+    <div class="bg-white overflow-hidden shadow-sm rounded-3xl border border-slate-100 p-6" x-data="{ openRateModal: false, activeListingId: null, rateeDriverId: null, driverName: '' }">
         <div class="sm:flex sm:items-center sm:justify-between mb-6">
             <div>
                 <h3 class="text-lg font-bold text-slate-900">إعلانات الفائض الحالية</h3>
@@ -245,7 +254,11 @@
                                     
                                     @if($listing->driver_id)
                                         <div class="text-[11px] text-indigo-600 font-semibold mt-1.5 flex items-center">
-                                            🚚 المندوب: {{ $listing->driver?->name }} (هاتف: {{ $listing->driver?->profile?->phone ?? 'غير متوفر' }})
+                                            <!-- ربط اسم المندوب ببروفايله المفتوح وسمعته -->
+                                            🚚 المندوب: 
+                                            <a href="{{ route('profile.public', $listing->driver_id) }}" class="underline font-bold hover:text-indigo-800 transition-colors">
+                                                {{ $listing->driver?->name }} (هاتف: {{ $listing->driver?->profile?->phone ?? 'غير متوفر' }})
+                                            </a>
                                         </div>
                                     @endif
                                 </td>
@@ -292,6 +305,12 @@
                                         <a href="{{ route('listings.receipt', $listing->id) }}" target="_blank" class="text-emerald-600 hover:text-emerald-900 transition-colors">
                                             📋 تحميل الإيصال
                                         </a>
+                                        <!-- زر التقييم المأمن لتقييم المندوب -->
+                                        @if($listing->driver_id)
+                                            <button type="button" @click="activeListingId = {{ $listing->id }}; rateeDriverId = {{ $listing->driver_id }}; driverName = '{{ $listing->driver?->name }}'; openRateModal = true" class="text-amber-500 hover:text-amber-700 font-bold focus:outline-none">
+                                                ⭐ تقييم المندوب
+                                            </button>
+                                        @endif
                                     @else
                                         <span class="text-slate-300">-</span>
                                     @endif
@@ -304,9 +323,7 @@
         @endif
     </div>
 
-    <!-- =========================================================
-         [بوابة المطورين والربط البرمجي للكاشير - Developer & API Portal] [1, 8]
-    ========================================================== -->
+    <!-- بوابة المطورين والربط البرمجي للكاشير -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6 mt-6">
         <h3 class="text-lg font-bold text-slate-900 mb-2">🔑 بوابة المطورين ومفاتيح الربط الإلكتروني (API Portal)</h3>
         <p class="text-xs text-slate-400 mb-6">قم بتوليد رموز وصول آمنة (API Tokens) لربط نظام كاشير الفندق أو المطعم (POS System) بـ جود لنشر الفائض آلياً [1, 8].</p>
@@ -344,9 +361,9 @@
         </div>
     </div>
 
-    <!-- المودال الزجاجي الفخم لعرض تقرير الاستدامة المولد (AI CSR Modal Display) -->
+    <!-- المودال الزجاجي الفخم لعرض تقرير الاستدامة المولد -->
     <div x-show="openReport" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div @click.away="openReport = false" class="bg-white rounded-3xl max-w-2xl w-full border border-slate-100 p-8 shadow-2xl relative text-right">
+        <div @click.away="openReport = false" class="bg-white rounded-3xl max-w-2xl w-full border border-slate-100 p-8 shadow-2xl relative text-right space-y-6">
             
             <div x-show="loadingReport" class="flex flex-col items-center justify-center space-y-4 py-12">
                 <div class="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
@@ -389,6 +406,55 @@
         </div>
     </div>
 
+    <!-- مودال التقييم المأمن للمتبرع لتقييم المندوب بـ Alpine.js -->
+    <div x-show="openRateModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full border border-slate-100 p-8 shadow-2xl relative text-right space-y-6">
+            
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                <h4 class="text-md font-bold text-slate-900 flex items-center">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ml-2 animate-pulse"></span>
+                    ⭐ تقييم أداء والتزام المندوب
+                </h4>
+                <button type="button" @click="openRateModal = false" class="text-slate-400 hover:text-slate-600 font-bold text-lg focus:outline-none">✕</button>
+            </div>
+
+            <!-- تم تثبيت مسار التوجيه للرابط الثابت هنا بنجاح لمنع الـ MethodNotAllowed [8] -->
+            <form method="POST" action="{{ route('listings.rate') }}" class="space-y-6">
+                @csrf
+                
+                <!-- حقل التعريف المخفي والمربوط بـ Alpine -->
+                <input type="hidden" name="listing_id" :value="activeListingId">
+
+                <div class="space-y-3" x-data="{ stars: 0 }">
+                    <label class="text-xs font-bold text-slate-700 block">تقييم المندوب الناقل (<span x-text="driverName"></span>)</label>
+                    <div class="flex justify-center space-x-2 space-x-reverse pt-1">
+                        <template x-for="i in 5">
+                            <button type="button" @click="stars = i; $refs.ratingInput.value = i" class="focus:outline-none transition-transform hover:scale-115">
+                                <svg :class="stars >= i ? 'text-amber-400 fill-current' : 'text-slate-200'" class="w-8 h-8 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.364 1.25 1.118 1.836l-3.971 2.884a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.971-2.884a1 1 0 00-1.18 0l-3.97 2.884c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118L2.05 11.127c-.246-.586.157-1.836 1.118-1.836h4.907a1 1 0 00.95-.69l1.519-4.674z" />
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
+                    <input type="hidden" x-ref="ratingInput" name="ratings[0][rating]" required>
+                    <input type="hidden" name="ratings[0][ratee_id]" :value="rateeDriverId">
+                    <input type="hidden" name="ratings[0][type]" value="driver_by_donor">
+
+                    <div>
+                        <textarea name="ratings[0][comment]" rows="3" class="block w-full border-slate-200 rounded-xl text-xs" placeholder="اكتب ملاحظاتك حول التزام وأدب المندوب (اختياري)..."></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md shadow-amber-100 transition-all">
+                        ✓ إرسال التقييم
+                    </button>
+                    <button type="button" @click="openRateModal = false" class="text-xs font-bold text-slate-500 hover:text-slate-800">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 </div>
 
 <!-- =========================================================
@@ -416,7 +482,7 @@
                 })
                 .then(function(response) {
                     if (!response.ok) {
-                        throw new Error('فشلت عملية الاتصال بخدمة تتويليد التقارير البيئية.');
+                        throw new Error('فشلت عملية الاتصال بخدمة توليد التقارير البيئية.');
                     }
                     return response.json();
                 })

@@ -12,7 +12,7 @@
         </div>
     @endif
 
-    <!-- 1. الشحنات النشطة الحالية (مع تحديث عرض سلة الأغذية وغرفة التنسيق المباشرة) -->
+    <!-- 1. الشحنات النشطة الحالية -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
         <h3 class="text-lg font-bold text-slate-900 mb-4">شحناتي النشطة الحالية</h3>
         
@@ -40,7 +40,7 @@
                             </div>
                             <p class="text-xs text-slate-400 font-semibold">📦 كمية الصنف الأول: {{ $delivery->quantity }} | 📁 تصنيف: {{ $delivery->category }}</p>
                             
-                            <!-- عرض تفصيلي لكامل الشحنة ليعرف المندوب ماذا يستلم بالضبط -->
+                            <!-- عرض تفصيلي لكامل الشحنة -->
                             @if($delivery->items->count() > 0)
                                 <div class="p-4 bg-white border border-slate-100 rounded-xl space-y-2">
                                     <p class="text-[10px] font-bold text-slate-400 flex items-center">
@@ -58,7 +58,6 @@
                                 </div>
                             @endif
 
-                            <!-- مسار التوصيل المنسق كـ تذكرة شحن مع أزرار تتبع خرائط جوجل الملاحية للـ GPS -->
                             <div class="text-xs text-slate-600 space-y-2 pt-2 border-t border-slate-200/50">
                                 <div class="flex items-start">
                                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ml-2 mt-1 shrink-0 animate-pulse"></span>
@@ -82,14 +81,11 @@
                                 </div>
                             </div>
                             
-                            <!-- =========================================================
-                                 [ميزة المحادثة الفورية بـ Alpine.js للمندوب مع الجمعية والتحديث اللحظي] [2, 6]
-                            ========================================================== -->
+                            <!-- ميزة المحادثة الفورية بـ Alpine.js للمندوب -->
                             <div x-data="{
                                 chatOpen: false,
                                 newMessage: '',
                                 chatMessages: [],
-                                // جلب رسائل التنسيق دورياً كل 3 ثوانٍ حياً [2]
                                 fetchMessages() {
                                     if (!this.chatOpen) return;
                                     fetch('/listings/{{ $delivery->id }}/messages')
@@ -102,7 +98,6 @@
                                             });
                                         });
                                 },
-                                // إرسال الرسالة فورا بالـ AJAX [4]
                                 sendMessage() {
                                     if (this.newMessage.trim() === '') return;
                                     fetch('/listings/{{ $delivery->id }}/messages', {
@@ -124,11 +119,17 @@
                             class="border-t border-slate-200/60 pt-4"
                             >
                                 <button type="button" @click="chatOpen = !chatOpen" class="w-full flex justify-between items-center px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">
-                                    <span class="flex items-center">💬 فتح غرفة التنسيق الميداني والدردشة الفورية</span>
+                                    <span class="flex items-center">💬 فتح غرفة التنسيق الميداني والدردشة الثلاثية المشتركة</span>
                                     <span x-text="chatOpen ? '▲ إغلاق' : '▼ فتح'"></span>
                                 </button>
 
                                 <div x-show="chatOpen" x-transition class="mt-4 border border-slate-200 rounded-2xl p-4 bg-white space-y-4" style="display: none;">
+                                    <div class="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 flex flex-wrap gap-4 text-[10px] font-bold text-slate-500">
+                                        <span class="text-emerald-700">🏨 المتبرع: {{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}</span>
+                                        <span class="text-blue-700">🕌 الجمعية: {{ $delivery->receiver?->profile?->organization_name ?? $delivery->receiver?->name }}</span>
+                                        <span class="text-indigo-700">🚚 المندوب (أنتم)</span>
+                                    </div>
+
                                     <div id="chat-area-{{ $delivery->id }}" class="max-h-48 overflow-y-auto space-y-3 p-1 flex flex-col scroll-smooth">
                                         <template x-for="msg in chatMessages" :key="msg.id">
                                             <div :class="msg.is_me ? 'self-start text-right' : 'self-end text-left'" class="max-w-[75%] space-y-0.5">
@@ -139,13 +140,10 @@
                                                 <span class="text-[8px] text-slate-400 font-semibold block" x-text="msg.time"></span>
                                             </div>
                                         </template>
-                                        <div x-show="chatMessages.length === 0" class="py-8 text-center text-xs text-slate-400 font-semibold">
-                                            لا توجد رسائل تنسيق في هذه الغرفة بعد. ابدأ بمراسلة الجمعية للتنسيق!
-                                        </div>
                                     </div>
 
                                     <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
-                                        <input type="text" x-model="newMessage" @keydown.enter.prevent="sendMessage()" placeholder="اكتب رسالتك الميدانية هنا..." class="flex-grow border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl text-xs py-2 px-3 bg-slate-50 font-bold">
+                                        <input type="text" x-model="newMessage" @keydown.enter.prevent="sendMessage()" placeholder="اكتب رسالتك الميدانية للتنسيق مع المتبرع والجمعية..." class="flex-grow border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl text-xs py-2 px-3 bg-slate-50 font-bold">
                                         <button type="button" @click="sendMessage()" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-colors">
                                             <svg class="w-4 h-4 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -156,7 +154,7 @@
                             </div>
                         </div>
 
-                        <!-- أزرار التوصيل وتحويل الحالات ومطابقة كود الأمان الرباعي عند التسليم [8] -->
+                        <!-- أزرار التوصيل ومطابقة كود الأمان -->
                         <div class="mt-4 md:mt-0 shrink-0">
                             @if($delivery->status === 'reserved')
                                 <form method="POST" action="{{ route('listings.pickup-delivery', $delivery->id) }}">
@@ -166,13 +164,12 @@
                                     </button>
                                 </form>
                             @elseif($delivery->status === 'picked_up')
-                                <!-- نموذج إدخال كود التوثيق الإلزامي والآمن لإكمال التوصيل وتجربة ناجحة [8] -->
                                 <form method="POST" action="{{ route('listings.complete-delivery', $delivery->id) }}" class="flex flex-col sm:flex-row items-center gap-3">
                                     @csrf
                                     <div>
                                         <input type="text" name="verification_code" required placeholder="أدخل رمز الاستلام (4 أرقام)" class="text-xs font-bold border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl py-2.5 px-4 w-48 text-center bg-white shadow-sm">
                                     </div>
-                                    <button type="submit" class="inline-flex items-center px-4 py-2.5 border border-transparent text-xs font-bold rounded-xl shadow-md shadow-emerald-100 text-white bg-green-600 hover:bg-green-700 transition-colors">
+                                    <button type="submit" class="inline-flex items-center px-4 py-2.5 border border-transparent text-xs font-bold rounded-xl shadow-md shadow-emerald-100 text-white bg-green-600 hover:bg-green-700">
                                         تأكيد تسليم الشحنة واكتمالها
                                     </button>
                                 </form>
@@ -208,7 +205,6 @@
                             <h4 class="text-md font-bold text-slate-900">{{ $delivery->title }}</h4>
                             <p class="text-xs text-slate-400 mt-1">📦 كمية الصنف الأول: {{ $delivery->quantity }} | 🕒 صالح حتى: {{ $delivery->expiry_time->format('Y-m-d H:i') }}</p>
                             
-                            <!-- عرض السلة الفرعية لطلب التوصيل المتاح -->
                             @if($delivery->items->count() > 1)
                                 <div class="mt-4 p-4 bg-white border border-slate-200/50 rounded-2xl space-y-2">
                                     <p class="text-[10px] font-bold text-slate-400">📦 سلة الأطعمة المشمولة بداخل الشحنة:</p>
@@ -257,8 +253,8 @@
         @endif
     </div>
 
-    <!-- 3. سجل عمليات التوصيل المنجزة (الأرشيف المحدث) -->
-    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
+    <!-- 3. سجل عمليات التوصيل المنجزة (مجهز بنظام التقييم الفاخر لتقييم المتبرعين!) -->
+    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6" x-data="{ openRateModal: false, activeListingId: null, rateeDonorId: null, donorName: '' }">
         <h3 class="text-lg font-bold text-slate-900 mb-4">سجل العمليات التي قمت بتوصيلها بنجاح</h3>
         
         @php
@@ -279,9 +275,9 @@
                             <th class="px-6 py-4 text-xs font-bold text-slate-500">اسم الوجبة الشحنة</th>
                             <th class="px-6 py-4 text-xs font-bold text-slate-500">من (المتبرع)</th>
                             <th class="px-6 py-4 text-xs font-bold text-slate-500">إلى (الجمعية)</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الأصناف الموصلة</th>
+                            {{-- <th class="px-6 py-4 text-xs font-bold text-slate-500">الأصناف الموصلة</th> --}}
                             <th class="px-6 py-4 text-xs font-bold text-slate-500">وقت التوصيل الفعلي</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الحالة</th>
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الحالة والموثوقية</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-slate-100">
@@ -291,14 +287,19 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{{ $delivery->receiver?->profile?->organization_name ?? $delivery->receiver?->name }}</td>
                                 
-                                <td class="px-6 py-4 whitespace-nowrap text-xs text-slate-500 space-y-1 font-semibold">
+                                {{-- <td class="px-6 py-4 whitespace-nowrap text-xs text-slate-500 space-y-1 font-semibold">
                                     @foreach($delivery->items as $subItem)
                                         <p>📍 {{ $subItem->title }} ({{ $subItem->quantity }})</p>
                                     @endforeach
-                                </td>
+                                </td> --}}
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-400 font-medium">{{ $delivery->updated_at->format('Y-m-d H:i') }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-green-50 text-green-700 border border-green-200">مكتمل ومسلّم</span>
+                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold flex items-center space-x-2 space-x-reverse h-full pt-6">
+                                    <span class="px-2.5 py-1 inline-flex rounded-full bg-green-50 text-green-700 border border-green-200">مكتمل ومسلّم</span>
+                                    
+                                    <!-- زر التقييم التفاعلي لتقييم المتبرع من قِبل المندوب -->
+                                    <button type="button" @click="activeListingId = {{ $delivery->id }}; rateeDonorId = {{ $delivery->user_id }}; donorName = '{{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}'; openRateModal = true" class="inline-flex items-center px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg transition-colors focus:outline-none">
+                                        ⭐ تقييم المتبرع
+                                    </button>
                                 </td>
                             </tr>
                         @endforeach
@@ -306,6 +307,58 @@
                 </table>
             </div>
         @endif
+
+        <!-- =========================================================
+             مودال التقييم الذهبي للمندوب لتقييم المتبرع بـ Alpine.js [6]
+        ========================================================== -->
+        <div x-show="openRateModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+            <div class="bg-white rounded-3xl max-w-md w-full border border-slate-100 p-8 shadow-2xl relative text-right space-y-6">
+                
+                <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                    <h4 class="text-md font-bold text-slate-900 flex items-center">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ml-2 animate-pulse"></span>
+                        ⭐ تقييم سرعة وتجهيز المتبرع للشحنة
+                    </h4>
+                    <button type="button" @click="openRateModal = false" class="text-slate-400 hover:text-slate-600 font-bold text-lg focus:outline-none">✕</button>
+                </div>
+
+                <!-- تم تثبيت مسار التوجيه للرابط الثابت هنا بنجاح لمنع الـ MethodNotAllowed [8] -->
+                <form method="POST" action="{{ route('listings.rate') }}" class="space-y-6">
+                    @csrf
+                    
+                    <!-- حقل التعريف المخفي والمربوط بـ Alpine [8] -->
+                    <input type="hidden" name="listing_id" :value="activeListingId">
+
+                    <div class="space-y-3" x-data="{ stars: 0 }">
+                        <label class="text-xs font-bold text-slate-700 block">تقييم سرعة تجهيز وحسن معاملة المتبرع (<span x-text="donorName"></span>)</label>
+                        <div class="flex justify-center space-x-2 space-x-reverse pt-1">
+                            <template x-for="i in 5">
+                                <button type="button" @click="stars = i; $refs.ratingInput.value = i" class="focus:outline-none transition-transform hover:scale-115">
+                                    <svg :class="stars >= i ? 'text-amber-400 fill-current' : 'text-slate-200'" class="w-8 h-8 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.364 1.25 1.118 1.836l-3.971 2.884a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.971-2.884a1 1 0 00-1.18 0l-3.97 2.884c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118L2.05 11.127c-.246-.586.157-1.836 1.118-1.836h4.907a1 1 0 00.95-.69l1.519-4.674z" />
+                                    </svg>
+                                </button>
+                            </template>
+                        </div>
+                        <input type="hidden" x-ref="ratingInput" name="ratings[0][rating]" required>
+                        <!-- تم تعديل الرمز المزدوج هنا ليعمل بنجاح [6] -->
+                        <input type="hidden" name="ratings[0][ratee_id]" :value="rateeDonorId">
+                        <input type="hidden" name="ratings[0][type]" value="donor_by_driver">
+
+                        <div>
+                            <textarea name="ratings[0][comment]" rows="3" class="block w-full border-slate-200 rounded-xl text-xs" placeholder="اكتب مراجعتك حول سرعة الاستلام وتجهيز الطعام (اختياري)..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md shadow-amber-100 transition-all">
+                            ✓ إرسال التقييم
+                        </button>
+                        <button type="button" @click="openRateModal = false" class="text-xs font-bold text-slate-500 hover:text-slate-800">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
 </div>

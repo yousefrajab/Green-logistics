@@ -125,6 +125,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/messages/{user}', [PrivateChatController::class, 'getMessages'])->name('chat.messages.get');
     Route::post('/chat/messages/{user}', [PrivateChatController::class, 'sendMessage'])->name('chat.messages.send');
 
+    // Route::post('/listings/{listing}/rate', [ListingController::class, 'rate'])->name('listings.rate');
+
+    Route::post('/listings/rate', [ListingController::class, 'rate'])->name('listings.rate');
+
+    Route::get('/users/{user}/profile', [ProfileController::class, 'publicProfile'])->name('profile.public');
+
 
     // مسار الـ API لجلب الحالة اللحظية للوجبة والمندوب بشكل حي في الخلفية [2]
     Route::get('/api/listings/{listing}/status', function (\App\Models\Listing $listing) {
