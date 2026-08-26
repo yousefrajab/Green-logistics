@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminController extends Controller
 {
-    /**
-     * الموافقة السريعة وتفعيل الحساب
-     */
     public function approve(User $user)
     {
         if (Auth::user()->role !== 'admin') {
@@ -24,9 +21,6 @@ class AdminController extends Controller
             ->with('success', 'تم تفعيل حساب (' . $user->name . ') بنجاح.');
     }
 
-    /**
-     * رفض أو تعليق حساب
-     */
     public function reject(User $user)
     {
         if (Auth::user()->role !== 'admin') {
@@ -39,9 +33,6 @@ class AdminController extends Controller
             ->with('warning', 'تم تعليق حساب (' . $user->name . ') مؤقتاً.');
     }
 
-    /**
-     * التغيير الفوري والحركي لحالة أي مستخدم بالمنصة (مغير الحالة الذكي)
-     */
     public function updateStatus(Request $request, User $user)
     {
         if (Auth::user()->role !== 'admin') {

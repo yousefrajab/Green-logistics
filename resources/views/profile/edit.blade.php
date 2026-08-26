@@ -6,8 +6,7 @@
     </x-slot>
 
     <div class="py-6 space-y-8 max-w-4xl mx-auto sm:px-6 lg:px-8">
-        
-        <!-- عرض التنبيهات وإشعارات النجاح الفخمة -->
+
         @if (session('status') === 'profile-updated')
             <div class="bg-terracotta-50 border-r-4 border-terracotta-500 p-4 rounded-xl shadow-sm text-terracotta-700 font-bold text-sm">
                 تم تحديث بيانات ملفك الشخصي وصورتك بنجاح!
@@ -19,16 +18,14 @@
             </div>
         @endif
 
-        <!-- النموذج الرئيسي الشامل لتعديل البيانات وتحديث الصورة -->
         <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-8">
             <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-8">
                 @csrf
                 @method('PATCH')
 
-                <!-- قسم الأفاتار التفاعلي مع ميزة المعاينة قبل الحفظ -->
                 <div class="flex flex-col items-center space-y-4 pb-6 border-b border-cream-200">
                     <div class="relative group">
-                        <!-- عرض الصورة الحالية أو الحرف الأول للمستخدم -->
+
                         <div class="w-32 h-32 rounded-3xl overflow-hidden border-2 border-terracotta-500/20 shadow-md flex items-center justify-center bg-terracotta-50 text-terracotta-500">
                             @if($user->profile?->avatar)
                                 <img id="avatar-preview" class="w-full h-full object-cover" src="{{ asset('storage/' . $user->profile->avatar) }}" alt="{{ $user->name }}">
@@ -39,8 +36,7 @@
                                 <img id="avatar-preview" class="w-full h-full object-cover hidden" src="#" alt="Preview">
                             @endif
                         </div>
-                        
-                        <!-- زر الكاميرا للرفع المباشر -->
+
                         <label for="avatar" class="absolute bottom-1 left-1 bg-terracotta-500 hover:bg-terracotta-700 text-white p-2.5 rounded-2xl shadow-md border-2 border-white cursor-pointer transition-all hover:scale-105">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -56,7 +52,6 @@
                     </div>
                 </div>
 
-                <!-- 1. البيانات الأساسية (اسم وميل) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <x-input-label for="name" :value="__('الاسم الشخصي أو اسم المسؤول')" class="text-xs font-bold text-charcoal" />
@@ -71,7 +66,6 @@
                     </div>
                 </div>
 
-                <!-- 2. بيانات الاتصال والمؤسسة (تظهر حسب دور الحساب ليكون البروفايل مخصصاً وذكياً) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-cream-200">
                     <div>
                         <x-input-label for="phone" :value="__('رقم الهاتف للتواصل')" class="text-xs font-bold text-charcoal" />
@@ -104,7 +98,6 @@
                     @endif
                 </div>
 
-                <!-- زر حفظ البيانات الكلي -->
                 <div class="flex justify-end pt-4 border-t border-cream-200">
                     <x-primary-button class="bg-terracotta-500 hover:bg-terracotta-700 py-2.5 px-6 rounded-xl shadow-md shadow-terracotta-50">
                         حفظ البيانات الحالية
@@ -113,14 +106,13 @@
             </form>
         </div>
 
-        <!-- 3. كرت تحديث كلمة المرور المنفصل للأمان والحماية -->
         <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-8">
             <h3 class="text-lg font-bold text-charcoal mb-2">تحديث كلمة المرور</h3>
             <p class="text-xs text-charcoal-soft mb-6">احرص على استخدام كلمة مرور قوية لتأمين حسابك وحفظ بيانات المنشأة.</p>
 
             <form method="POST" action="{{ route('profile.password.update') }}" class="space-y-6">
                 @csrf
-                
+
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
                         <x-input-label for="update_password_current_password" :value="__('كلمة المرور الحالية')" class="text-xs font-bold text-charcoal" />
@@ -151,16 +143,14 @@
 
     </div>
 
-    <!-- كود جافا سكريبت لمعاينة الصورة فورياً للعميل بمجرد اختيارها من جواله أو لابتوبه -->
     <script>
         function previewImage(input) {
             if (input.files && input.files[0]) {
                 var reader = new FileReader();
                 reader.onload = function(e) {
-                    // إخفاء الـ placeholder النصي وإظهار عنصر الصورة ببياناتها الجديدة
                     var placeholder = document.getElementById('avatar-placeholder');
                     var preview = document.getElementById('avatar-preview');
-                    
+
                     if (placeholder) placeholder.classList.add('hidden');
                     preview.src = e.target.result;
                     preview.classList.remove('hidden');

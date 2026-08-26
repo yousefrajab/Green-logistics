@@ -1,10 +1,9 @@
-<!-- استدعاء مكتبة الخرائط العالمية المفتوحة Leaflet CSS & JS -->
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <div class="space-y-6" dir="rtl">
-    
-    <!-- عرض الإشعارات -->
+
     @if(session('success'))
         <div class="bg-terracotta-50 border-r-4 border-terracotta-500 p-4 rounded-xl shadow-sm">
             <p class="text-sm font-semibold text-terracotta-700">{{ session('success') }}</p>
@@ -16,10 +15,9 @@
         </div>
     @endif
 
-    <!-- 1. قسم تتبع الشحنات الحالية -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
         <h3 class="text-lg font-bold text-charcoal mb-6">تتبع شحناتنا الحالية ومتابعة وصولها</h3>
-        
+
         @php
             $myReservedListings = \App\Models\Listing::with(['user.profile', 'driver.profile', 'items'])
                 ->where('receiver_id', Auth::user()->id)
@@ -32,9 +30,9 @@
         @else
             <div class="grid grid-cols-1 gap-6">
                 @foreach($myReservedListings as $listing)
-                    
-                    <div 
-                        x-data="{ 
+
+                    <div
+                        x-data="{
                             status: '{{ $listing->status }}',
                             driverId: '{{ $listing->driver_id }}',
                             driverName: '{{ $listing->driver?->name }}',
@@ -56,13 +54,13 @@
                         x-init="setInterval(() => checkStatus(), 4000)"
                         class="border border-cream-200 rounded-2xl p-6 bg-cream-100/40 space-y-6"
                     >
-                        
+
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center pb-4 border-b border-cream-300/60">
                             <div>
                                 <h4 class="text-md font-extrabold text-charcoal">{{ $listing->title }}</h4>
                                 <p class="text-xs text-charcoal-soft mt-1">الجهة المتبرعة: {{ $listing->user?->profile?->organization_name ?? $listing->user?->name }} | مكان الاستلام: {{ $listing->address }}</p>
                             </div>
-                            
+
                             <div class="mt-4 md:mt-0">
                                 <form method="POST" action="{{ route('listings.cancel', $listing->id) }}" onsubmit="return confirm('هل تريد إلغاء حجز هذه الوجبة وإعادة إتاحتها لجمعيات أخرى؟');">
                                     @csrf
@@ -73,7 +71,6 @@
                             </div>
                         </div>
 
-                        <!-- معلومات المندوب -->
                         <div>
                             <div x-show="driverId" x-transition class="flex items-center justify-between p-4 bg-white border border-cream-200 rounded-xl" style="display: none;">
                                 <div class="flex items-center space-x-3 space-x-reverse">
@@ -103,7 +100,6 @@
                             </div>
                         </div>
 
-                        <!-- سلة الأطعمة الفرعية المشمولة بالشحنة -->
                         @if($listing->items->count() > 0)
                             <div class="p-4 bg-white border border-cream-200 rounded-2xl space-y-3">
                                 <p class="text-xs font-bold text-charcoal-soft flex items-center">
@@ -115,7 +111,7 @@
                                         <div class="py-2.5 flex justify-between items-center text-xs">
                                             <div class="space-y-0.5">
                                                 <span class="font-extrabold text-charcoal block">{{ $subItem->title }}</span>
-                                                <span class="text-[9px] text-charcoal-soft font-bold">التصنيف: 
+                                                <span class="text-[9px] text-charcoal-soft font-bold">التصنيف:
                                                     @if($subItem->category === 'cooked') مطبوخ
                                                     @elseif($subItem->category === 'dry') جاف ومعلب
                                                     @elseif($subItem->category === 'fresh') طازج
@@ -132,10 +128,9 @@
                             </div>
                         @endif
 
-                        <!-- الخط الزمني -->
                         <div class="relative py-6">
                             <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1 bg-cream-200 rounded-full z-0"></div>
-                            <div class="absolute right-4 top-1/2 -translate-y-1/2 h-1 bg-terracotta-500 rounded-full transition-all duration-700 z-0" 
+                            <div class="absolute right-4 top-1/2 -translate-y-1/2 h-1 bg-terracotta-500 rounded-full transition-all duration-700 z-0"
                                  :style="'width: ' + (status === 'reserved' && !driverId ? '15%' : (status === 'reserved' && driverId ? '50%' : '100%')) + '; right: 1rem;'"></div>
 
                             <div class="relative z-10 flex justify-between items-center text-center">
@@ -166,14 +161,12 @@
                             </div>
                         </div>
 
-                        <!-- كود الأمان لتوثيق التسليم للمندوب -->
                         <div x-show="status === 'picked_up'" x-transition class="mt-4 p-4 bg-terracotta-50 border border-terracotta-100 rounded-2xl text-center space-y-1" style="display: none;">
                             <p class="text-xs text-terracotta-700 font-bold">🔐 رمز تأكيد تسليم الشحنة للمندوب</p>
                             <p class="text-3xl font-black text-terracotta-500 tracking-widest">{{ $listing->verification_code }}</p>
                             <p class="text-[9px] text-terracotta-500 font-semibold">يرجى تزويد المندوب بهذا الرمز عند وصوله وتسليمكم الوجبات ليتمكن من إنهاء مهمة التوصيل بنجاح.</p>
                         </div>
 
-                        <!-- ميزة المحادثة الفورية بـ Alpine.js للجمعية مع المندوب والمتبرع تلقائياً -->
                         <div x-show="driverId" x-data="{
                             chatOpen: false,
                             newMessage: '',
@@ -251,7 +244,6 @@
         @endif
     </div>
 
-    <!-- 2. قسم تصفح وحجز الوجبات المتاحة حالياً -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
         <h3 class="text-lg font-bold text-charcoal mb-2">التبرعات وفائض الأطعمة المتاحة حالياً</h3>
         <p class="text-xs text-charcoal-soft mb-4">عرض جغرافي حي على الخريطة التفاعلية للوجبات المتاحة حالياً حول منطقتك وسهولة حجزها.</p>
@@ -263,7 +255,6 @@
                 ->get();
         @endphp
 
-        <!-- حاوية الخريطة اللوجستية المدمجة -->
         @if(!$availableListings->isEmpty())
             <div id="map" style="height: 320px; min-height: 320px; width: 100%;" class="rounded-2xl border border-cream-200 shadow-sm z-10 mb-6 relative"></div>
         @endif
@@ -282,8 +273,7 @@
                                 <h4 class="text-md font-bold text-charcoal">{{ $availableListing->title }}</h4>
                                 <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-green-100 text-green-800 border border-green-200">متاح للاستلام</span>
                             </div>
-                            
-                            <!-- شارة الملاءمة اللوجستية الذكية المحسوبة ديناميكياً بـ GPS -->
+
                             @php
                                 $matchScore = $availableListing->calculateMatchScore(Auth::user());
                             @endphp
@@ -293,7 +283,7 @@
                                     @elseif($matchScore >= 60) bg-amber-50 text-amber-700 border border-amber-200
                                     @else bg-cream-200 text-charcoal-muted border border-cream-300 @endif animate-pulse"
                                 >
-                                    🪄 ملاءمة لوجستية ذكية: {{ $matchScore }}% 
+                                    🪄 ملاءمة لوجستية ذكية: {{ $matchScore }}%
                                     @if($matchScore >= 85) (أولوية إنقاذ قصوى لقرب المسافة)
                                     @elseif($matchScore >= 60) (مناسب للاستلام والإنقاذ)
                                     @else (مستقر جغرافياً وزمنياً) @endif
@@ -302,8 +292,7 @@
 
                             <p class="text-xs text-charcoal-soft mt-1">الجهة المتبرعة: {{ $availableListing->user?->profile?->organization_name ?? $availableListing->user?->name }}</p>
                             <p class="text-sm text-gray-700 mt-3 whitespace-pre-line leading-relaxed">{{ $availableListing->description ?? 'لا يوجد وصف إضافي.' }}</p>
-                            
-                            <!-- [تكامل سلة الأغذية]: عرض تفاصيل السلة الكاملة للجمعية قبل حجزها! -->
+
                             @if($availableListing->items->count() > 1)
                                 <div class="mt-4 p-4 bg-white border border-cream-300/50 rounded-2xl space-y-2">
                                     <p class="text-[10px] font-bold text-charcoal-soft">📦 سلة الأطعمة المتاحة بداخل الشحنة:</p>
@@ -324,10 +313,9 @@
                             </div>
                         </div>
 
-                        <!-- أزرار الإجراءات وحجز الوجبة مع محدد الموقع التفاعلي ثنائي الاتجاه -->
                         <div class="mt-5 pt-4 border-t border-cream-300 flex justify-between items-center">
-                            <button type="button" 
-                                    onclick="focusOnMapListing({{ $availableListing->id }}, {{ $availableListing->latitude ?? 31.5000 }}, {{ $availableListing->longitude ?? 34.4667 }})" 
+                            <button type="button"
+                                    onclick="focusOnMapListing({{ $availableListing->id }}, {{ $availableListing->latitude ?? 31.5000 }}, {{ $availableListing->longitude ?? 34.4667 }})"
                                     class="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
                             >
                                 🗺️ تحديد على الخريطة
@@ -352,10 +340,9 @@
         @endif
     </div>
 
-    <!-- 3. سجل المواد والوجبات المستلمة سابقاً -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6" x-data="{ openRateModal: false, activeListingId: null, rateeDonorId: null, rateeDriverId: null, driverName: '' }">
         <h3 class="text-lg font-bold text-charcoal mb-4">سجل الوجبات والمواد المستلمة سابقاً</h3>
-        
+
         @php
             $myCompletedListings = \App\Models\Listing::with(['user.profile', 'driver.profile', 'items'])
                 ->where('receiver_id', Auth::user()->id)
@@ -400,12 +387,9 @@
             </div>
         @endif
 
-        <!-- =========================================================
-             مودال التقييم الذهبي التفاعلي للجمعية الخيرية بـ Alpine.js
-        ========================================================== -->
         <div x-show="openRateModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
             <div class="bg-white rounded-3xl max-w-md w-full border border-cream-200 p-8 shadow-2xl relative text-right space-y-6">
-                
+
                 <div class="flex justify-between items-center pb-4 border-b border-cream-200">
                     <h4 class="text-md font-bold text-charcoal flex items-center">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ml-2 animate-pulse"></span>
@@ -414,14 +398,11 @@
                     <button type="button" @click="openRateModal = false" class="text-charcoal-soft hover:text-charcoal-muted font-bold text-lg focus:outline-none">✕</button>
                 </div>
 
-                <!-- [تأكيد التعديل الفني]: النموذج يرسل للرابط الثابت مع الـ Hidden Input لتمرير قيم Alpine بنجاح! [8] -->
                 <form method="POST" action="{{ route('listings.rate') }}" class="space-y-6">
                     @csrf
-                    
-                    <!-- حقل تعريف المعاملة المخفي والمربوط بـ Alpine [8] -->
+
                     <input type="hidden" name="listing_id" :value="activeListingId">
 
-                    <!-- 1. تقييم الجهة المتبرعة (المرسل) -->
                     <div class="space-y-3" x-data="{ donorStars: 0 }">
                         <label class="text-xs font-bold text-charcoal block">1. تقييم جودة وتغليف الطعام (الجهة المتبرعة)</label>
                         <div class="flex justify-center space-x-2 space-x-reverse pt-1">
@@ -434,7 +415,7 @@
                             </template>
                         </div>
                         <input type="hidden" x-ref="donorInput" name="ratings[0][rating]" required>
-                        <!-- تم تعديل الرمز المزدوج هنا ليعمل بنجاح [6] -->
+
                         <input type="hidden" name="ratings[0][ratee_id]" :value="rateeDonorId">
                         <input type="hidden" name="ratings[0][type]" value="donor_by_receiver">
 
@@ -443,7 +424,6 @@
                         </div>
                     </div>
 
-                    <!-- 2. تقييم المندوب (يظهر فقط إذا كان هناك سائق مكلف بالطلب) -->
                     <div class="space-y-3 pt-4 border-t border-cream-200" x-show="rateeDriverId" x-data="{ driverStars: 0 }" style="display: none;">
                         <label class="text-xs font-bold text-charcoal block">2. تقييم سرعة وتعامل المندوب (<span x-text="driverName"></span>)</label>
                         <div class="flex justify-center space-x-2 space-x-reverse pt-1">
@@ -456,7 +436,7 @@
                             </template>
                         </div>
                         <input type="hidden" x-ref="driverInput" name="ratings[1][rating]" required>
-                        <!-- تم تعديل الرمز المزدوج هنا ليعمل بنجاح [6] -->
+
                         <input type="hidden" name="ratings[1][ratee_id]" :value="rateeDriverId">
                         <input type="hidden" name="ratings[1][type]" value="driver_by_receiver">
 
@@ -479,7 +459,6 @@
 
 </div>
 
-<!-- كود جافا سكريبت لتشغيل الخريطة التفاعلية الحية وتنزيل نقاط الـ GPS -->
 @if(!$availableListings->isEmpty())
 <script>
     document.addEventListener('DOMContentLoaded', function () {

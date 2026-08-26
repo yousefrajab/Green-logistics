@@ -1,6 +1,5 @@
 <div class="space-y-6" dir="rtl" x-data="{ activeTab: 'all' }">
 
-    <!-- عرض إشعارات الإدارة -->
     @if(session('success'))
         <div class="bg-terracotta-50 border-r-4 border-terracotta-500 p-4 rounded-xl shadow-sm">
             <p class="text-sm font-semibold text-terracotta-700">{{ session('success') }}</p>
@@ -12,9 +11,8 @@
         </div>
     @endif
 
-    <!-- كروت الإحصائيات الرباعية الفخمة لمتابعة المنصة بالكامل -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <!-- كرت الحسابات المعلقة -->
+
         <div class="bg-white overflow-hidden shadow-sm hover:shadow-md transition-all rounded-2xl border border-cream-200 p-6 flex items-center justify-between">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-charcoal-soft">حسابات بانتظار التوثيق</p>
@@ -29,7 +27,6 @@
             </div>
         </div>
 
-        <!-- كرت المتبرعين النشطين -->
         <div class="bg-white overflow-hidden shadow-sm hover:shadow-md transition-all rounded-2xl border border-cream-200 p-6 flex items-center justify-between">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-charcoal-soft">الشركاء والمتبرعون</p>
@@ -44,7 +41,6 @@
             </div>
         </div>
 
-        <!-- كرت الجمعيات النشطة -->
         <div class="bg-white overflow-hidden shadow-sm hover:shadow-md transition-all rounded-2xl border border-cream-200 p-6 flex items-center justify-between">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-charcoal-soft">الجمعيات الموثقة</p>
@@ -59,7 +55,6 @@
             </div>
         </div>
 
-        <!-- كرت المناديب النشطين (الجديد والمكتمل) -->
         <div class="bg-white overflow-hidden shadow-sm hover:shadow-md transition-all rounded-2xl border border-cream-200 p-6 flex items-center justify-between">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-charcoal-soft">مناديب التوصيل النشطين</p>
@@ -76,7 +71,6 @@
         </div>
     </div>
 
-    <!-- 1. جدول إدارة الحسابات الجديدة المعلقة (بانتظار المراجعة والتوثيق) -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
         <h3 class="text-lg font-bold text-charcoal mb-2">طلبات توثيق وتفعيل الحسابات الجديدة</h3>
         <p class="text-xs text-charcoal-soft mb-6">قائمة بالمؤسسات والجمعيات التي قامت بالتسجيل مؤخراً وبانتظار مراجعة الإدارة للوثائق الرسمية.</p>
@@ -84,7 +78,7 @@
         @php
             $pendingUsers = \App\Models\User::with('profile')
                 ->where('status', 'pending_verification')
-                ->whereIn('role', ['donor', 'receiver', 'driver']) // تشمل المندوبين الآن!
+                ->whereIn('role', ['donor', 'receiver', 'driver'])
                 ->orderBy('created_at', 'desc')
                 ->get();
         @endphp
@@ -132,9 +126,6 @@
         @endif
     </div>
 
-    <!-- =========================================================
-         2. لوحة إدارة وحوكمة جميع المشتركين بالمنصة (دليل المستخدمين الشامل)
-    ========================================================== -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
         <div class="sm:flex sm:items-center sm:justify-between mb-6">
             <div>
@@ -143,7 +134,6 @@
             </div>
         </div>
 
-        <!-- مبدل الفلاتر التفاعلي بـ Alpine.js لتسهيل التصفح كالمواقع الكبرى -->
         <div class="flex space-x-2 space-x-reverse mb-6 border-b border-cream-200 pb-4">
             <button @click="activeTab = 'all'" :class="activeTab === 'all' ? 'bg-terracotta-500 text-white shadow-md' : 'bg-cream-200 text-charcoal-muted hover:bg-slate-200'" class="px-4 py-1.5 text-xs font-bold rounded-xl transition-all">الكل</button>
             <button @click="activeTab = 'donors'" :class="activeTab === 'donors' ? 'bg-terracotta-500 text-white shadow-md' : 'bg-cream-200 text-charcoal-muted hover:bg-slate-200'" class="px-4 py-1.5 text-xs font-bold rounded-xl transition-all">الجهات المتبرعة</button>
@@ -152,7 +142,6 @@
         </div>
 
         @php
-            // جلب جميع المستخدمين في النظام ما عدا المدير نفسه
             $allUsers = \App\Models\User::with('profile')
                 ->where('id', '!=', Auth::user()->id)
                 ->orderBy('name', 'asc')
@@ -161,7 +150,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             @foreach($allUsers as $u)
-                <!-- نفلتر الكروت برمجياً عبر Alpine.js بناءً على التبويب المختار بسلاسة فائقة -->
+
                 <div x-show="activeTab === 'all' ||
                            (activeTab === 'donors' && '{{ $u->role }}' === 'donor') ||
                            (activeTab === 'receivers' && '{{ $u->role }}' === 'receiver') ||
@@ -191,11 +180,10 @@
                         @endif
                     </div>
 
-                    <!-- مغير الحالة اللحظي التفاعلي -->
                     <div class="pt-3 border-t border-cream-200 mt-auto">
                         <form method="POST" action="{{ route('admin.users.update-status', $u->id) }}">
                             @csrf
-                            <!-- بمجرد تغيير الخيار، يتم إرسال النموذج تلقائياً وحفظ الحالة في قاعدة البيانات فورياً! -->
+
                             <select name="status" onchange="this.form.submit()" class="w-full text-xs font-bold border-cream-300 rounded-xl focus:ring-terracotta-500 focus:border-terracotta-500 py-1.5 px-3 bg-white cursor-pointer">
                                 <option value="active" {{ $u->status === 'active' ? 'selected' : '' }}>تفعيل وتوثيق (Active)</option>
                                 <option value="pending_verification" {{ $u->status === 'pending_verification' ? 'selected' : '' }}>تعليق بانتظار المراجعة (Pending)</option>

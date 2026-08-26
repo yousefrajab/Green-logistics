@@ -16,9 +16,6 @@ class JoudAlertMail extends Mailable
     public string $bodyMessage;
     public string $actionUrl;
 
-    /**
-     * بناء محتوى البريد الإلكتروني المخصص
-     */
     public function __construct(string $title, string $bodyMessage, string $actionUrl = '')
     {
         $this->title = $title;
@@ -26,9 +23,6 @@ class JoudAlertMail extends Mailable
         $this->actionUrl = $actionUrl;
     }
 
-    /**
-     * تحديد عنوان الرسالة والترويسة
-     */
     public function envelope(): Envelope
     {
         return new Envelope(
@@ -36,13 +30,8 @@ class JoudAlertMail extends Mailable
         );
     }
 
-    /**
-     * دمج قالب التصميم الفاخر للإيميل بالـ HTML المباشر لسهولة الاستقرار
-     */
     public function content(): Content
     {
-        // تنقية أي HTML من العناوين والنصوص قبل الدمج المباشر، لأن هذه القيم قد تأتي من مدخلات مستخدمين
-        // (مثل اسم المنشأة أو عنوان الإعلان) ولا يجب الوثوق بها كـ HTML خام داخل قالب البريد
         $safeTitle = e($this->title);
         $safeBody = nl2br(e($this->bodyMessage));
         $safeActionUrl = $this->actionUrl !== '' ? e($this->actionUrl) : '';

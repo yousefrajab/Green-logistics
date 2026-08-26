@@ -68,3 +68,4 @@ class AdminApprovalTest extends TestCase
         $response->assertSessionHasErrors('status');
     }
 }
+

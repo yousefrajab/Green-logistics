@@ -17,14 +17,10 @@ use App\Notifications\ReservationCancelledNotification;
 
 class ListingController extends Controller
 {
-    /**
-     * عرض صفحة إضافة إعلان جديد
-     */
     public function create()
     {
         $user = Auth::user();
 
-        // حماية برمجية إضافية: فقط المتبرع النشط والموثق يمكنه الإضافة
         if ($user->role !== 'donor' || $user->status !== 'active') {
             return redirect()->route('dashboard')
                 ->with('error', 'عذراً، يجب أن يكون حسابك نشطاً وبصلاحية متبرع لتتمكن من إضافة إعلانات فائض.');
@@ -33,9 +29,6 @@ class ListingController extends Controller
         return view('listings.create', compact('user'));
     }
 
-    /**
-     * حفظ الإعلان الفردي المستقر والمأمن بالكامل بقاعدة البيانات [8]
-     */
     public function store(Request $request, AIService $aiService)
     {
         $user = Auth::user();
@@ -44,7 +37,6 @@ class ListingController extends Controller
             return redirect()->route('dashboard')->with('error', 'عملية غير مصرح بها.');
         }
 
-        // تم إرجاع التحقق للمسار الفردي المستقر، ومسح شرط after:now لتجنب تعارض التوقيت [8]
         $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -54,7 +46,7 @@ class ListingController extends Controller
             'address' => ['required', 'string', 'max:500'],
             'latitude' => ['nullable', 'numeric'],
             'longitude' => ['nullable', 'numeric'],
-            'image' => ['nullable', 'image', 'max:3072'], // صورة الوجبة الكلية
+            'image' => ['nullable', 'image', 'max:3072'],
         ]);
 
         $imagePath = null;
@@ -65,7 +57,6 @@ class ListingController extends Controller
 
         $description = $request->description;
 
-        // استدعاء الذكاء الاصطناعي للتعبئة اللفظية عند الحاجة [4]
         if (empty($description)) {
             $aiResult = $aiService->generateDescriptionAndAllergens($request->title);
             $description = $aiResult['description'];
@@ -74,7 +65,6 @@ class ListingController extends Controller
             }
         }
 
-        // إنشاء الإعلان الفردي المستقر بنسبة 100% في قاعدة البيانات [8]
         $listing = $user->listings()->create([
             'title' => $request->title,
             'description' => $description,
@@ -87,7 +77,6 @@ class ListingController extends Controller
             'image_path' => $imagePath,
         ]);
 
-        // إرسال الإشعارات اللحظية للجمعيات
         $allCharities = \App\Models\User::where('role', 'receiver')->get();
         if ($allCharities->isNotEmpty()) {
             Notification::send($allCharities, new NewListingNotification($listing));
@@ -97,9 +86,6 @@ class ListingController extends Controller
             ->with('success', 'تم نشر إعلان الفائض بنجاح! تم تحديد موقع الـ GPS الفعلي وإشعار الجمعيات.');
     }
 
-    /**
-     * تمكين الجمعية من حجز الوجبة الفائضة
-     */
     public function reserve(Listing $listing, NotificationService $notificationService)
     {
         $user = Auth::user();
@@ -120,7 +106,6 @@ class ListingController extends Controller
             'verification_code' => $verificationCode,
         ]);
 
-        // إرسال بريد إلكتروني للفندق يبلغه بحجز وجبته [8]
         $donor = $listing->user;
         $receiverName = $user->profile?->organization_name ?? $user->name;
         Mail::to($donor->email)->send(new JoudAlertMail(
@@ -129,7 +114,6 @@ class ListingController extends Controller
             route('dashboard')
         ));
 
-        // جلب المناديب وإرسال التنبيهات
         $activeDrivers = \App\Models\User::with('profile')->where('role', 'driver')->where('status', 'active')->get();
 
         if ($activeDrivers->isEmpty()) {
@@ -153,9 +137,6 @@ class ListingController extends Controller
             ->with('success', 'تم حجز الوجبة بنجاح! تم إرسال تنبيهات بريدية وهاتفية لجميع المناديب للبدء بنقلها إليكم.');
     }
 
-    /**
-     * قبول المندوب لتوصيل الطلب
-     */
     public function acceptDelivery(Listing $listing)
     {
         $user = Auth::user();
@@ -176,9 +157,6 @@ class ListingController extends Controller
             ->with('success', 'تم قبول طلب التوصيل بنجاح! يرجى التوجه لنقطة الاستلام.');
     }
 
-    /**
-     * تأكيد استلام المندوب للشحنة من المتبرع (الفندق/المطعم)
-     */
     public function pickupDelivery(Listing $listing)
     {
         $user = Auth::user();
@@ -191,7 +169,6 @@ class ListingController extends Controller
             'status' => 'picked_up',
         ]);
 
-        // إرسال بريد إلكتروني للجمعية الخيرية يبلغها بأن السائق استلم الطعام وهو في طريقه إليها [8]
         $receiver = $listing->receiver;
         if ($receiver) {
             Mail::to($receiver->email)->send(new JoudAlertMail(
@@ -205,10 +182,6 @@ class ListingController extends Controller
             ->with('success', 'تم تأكيد استلام الشحنة من المتبرع. يرجى التوصيل بأمان.');
     }
 
-
-    /**
-     * تأكيد تسليم الشحنة للجمعية بعد مطابقة كود الأمان بنجاح واكتمال الطلب
-     */
     public function completeDelivery(Request $request, Listing $listing)
     {
         $user = Auth::user();
@@ -229,18 +202,15 @@ class ListingController extends Controller
             'status' => 'completed',
         ]);
 
-        // [توثيق العملية المكتملة وإرسال إيصالات التبرع الرسمية للبريد الإلكتروني للطرفين] [8]
         $donor = $listing->user;
         $receiver = $listing->receiver;
 
-        // إرسال البريد للفندق (CSR الأثر البيئي والشهادة المعتمدة) [8]
         Mail::to($donor->email)->send(new JoudAlertMail(
             'شكراً لعطائك الموثق! تم توصيل التبرع بنجاح',
             "شريك الاستدامة الفاخر في منشأة ({$donor->name})، تم تسليم الوجبة المتبرع بها باسم ({$listing->title}) بنجاح وبمطابقة كود الأمان للجمعية المستلمة. يمكنك الآن الدخول وتحميل إيصال الاستلام الرسمي وشهادة التقدير البيئية لتبرعاتك من لوحة التحكم الخاصة بك.",
             route('listings.receipt', $listing->id)
         ));
 
-        // إرسال البريد للجمعية (لتأكيد استلام العهدة) [8]
         if ($receiver) {
             Mail::to($receiver->email)->send(new JoudAlertMail(
                 'تم استلام وتوثيق معاملة الأغذية بنجاح',
@@ -252,9 +222,6 @@ class ListingController extends Controller
         return redirect()->route('dashboard')
             ->with('success', 'رائع! تم تسليم الشحنة وتوثيق المعاملة بنجاح بمطابقة كود الأمان وإرسال الإيصالات بريدياً للجهات.');
     }
-    /**
-     * عرض صفحة تعديل الإعلان
-     */
     public function edit(Listing $listing)
     {
         $user = Auth::user();
@@ -266,9 +233,6 @@ class ListingController extends Controller
         return view('listings.edit', compact('listing', 'user'));
     }
 
-    /**
-     * تحديث بيانات الإعلان الفردي وحفظ إحداثيات وصور التعديل بنجاح [8]
-     */
     public function update(Request $request, Listing $listing)
     {
         $user = Auth::user();
@@ -313,9 +277,6 @@ class ListingController extends Controller
         return redirect()->route('dashboard')->with('success', 'تم تحديث بيانات إعلان الفائض وإحداثياته وصورته بنجاح.');
     }
 
-    /**
-     * حذف الإعلان نهائياً من النظام
-     */
     public function destroy(Listing $listing)
     {
         $user = Auth::user();
@@ -329,9 +290,6 @@ class ListingController extends Controller
         return redirect()->route('dashboard')->with('success', 'تم حذف الإعلان نهائياً من المنصة.');
     }
 
-    /**
-     * إلغاء الحجز وإعادة الإتاحة في المنصة
-     */
     public function cancel(Listing $listing, NotificationService $notificationService)
     {
         $user = Auth::user();
@@ -343,7 +301,6 @@ class ListingController extends Controller
         $driver = $listing->driver;
         $receiver = $listing->receiver;
 
-        // 1. إرسال تنبيه طارئ بالـ SMS والبريد للمندوب المكلف بالتوصيل (إن وجد) لإخطاره بالتوقف [8, 10]
         if ($driver) {
             $driver->notify(new \App\Notifications\DeliveryCancelledNotification($listing));
 
@@ -360,7 +317,6 @@ class ListingController extends Controller
             ));
         }
 
-        // 2. إرسال تنبيه بريد طارئ للجمعية إذا كان المتبرع (الفندق) هو من قام بالإلغاء [8]
         if ($receiver && $user->id === $listing->user_id) {
             $receiver->notify(new \App\Notifications\ReservationCancelledNotification($listing));
 
@@ -370,7 +326,6 @@ class ListingController extends Controller
             ));
         }
 
-        // إرجاع حالة الوجبة لتصبح "متاحة" وتصفير المندوب والجمعية وكود الأمان
         $listing->update([
             'status' => 'available',
             'receiver_id' => null,
@@ -382,9 +337,6 @@ class ListingController extends Controller
             ->with('success', 'تم إلغاء الحجز بنجاح وإعادة إتاحة الوجبة لجمعيات أخرى في المنصة.');
     }
 
-    /**
-     * عرض إيصال الاستلام الموثق
-     */
     public function receipt(Listing $listing)
     {
         $user = Auth::user();
@@ -402,14 +354,10 @@ class ListingController extends Controller
         return view('listings.receipt', compact('listing'));
     }
 
-    /**
-     * فحص وتحليل صورة الطعام بالذكاء الاصطناعي البصري
-     */
     public function analyzeImage(Request $request, AIService $aiService)
     {
         $user = Auth::user();
 
-        // حماية برمجية: نفس شرط إضافة الإعلان — فقط المتبرع النشط والموثق يمكنه استهلاك خدمة التحليل البصري
         if ($user->role !== 'donor' || $user->status !== 'active') {
             return response()->json([
                 'success' => false,
@@ -433,9 +381,6 @@ class ListingController extends Controller
         return response()->json(array_merge(['success' => true], $result));
     }
 
-    /**
-     * توليد تقرير الاستدامة والأثر البيئي بالذكاء الاصطناعي
-     */
     public function generateGreenReport(AIService $aiService)
     {
         $user = Auth::user();
@@ -452,9 +397,6 @@ class ListingController extends Controller
         return response()->json($reportData);
     }
 
-    /**
-     * توليد وطباعة شهادة تقدير شريك الاستدامة الفاخرة للـ PDF
-     */
     public function printGreenReport(AIService $aiService)
     {
         $user = Auth::user();
@@ -471,9 +413,6 @@ class ListingController extends Controller
         return view('listings.green_report_print', compact('organizationName', 'completedCount', 'report'));
     }
 
-    /**
-     * توليد مفتاح ربط الكاشير بـ Sanctum
-     */
     public function generateToken(Request $request)
     {
         $user = Auth::user();
@@ -486,7 +425,6 @@ class ListingController extends Controller
             'token_name' => ['required', 'string', 'max:255'],
         ]);
 
-        // صلاحية محدودة بنشر الإعلانات فقط، وانتهاء صلاحية بعد سنة بدل رمز صالح للأبد
         $token = $user->createToken(
             $request->token_name,
             ['listings:create'],
@@ -496,9 +434,6 @@ class ListingController extends Controller
         return redirect()->back()->with('success_token', $token);
     }
 
-    /**
-     * جلب رسائل المحادثة للرحلة النشطة
-     */
     public function getMessages(Listing $listing)
     {
         $user = Auth::user();
@@ -525,9 +460,6 @@ class ListingController extends Controller
         return response()->json($messages);
     }
 
-    /**
-     * إرسال رسالة جديدة في المحادثة الثلاثية المشتركة
-     */
     public function sendMessage(Request $request, Listing $listing)
     {
         $user = Auth::user();
@@ -555,46 +487,37 @@ class ListingController extends Controller
         ]);
     }
 
-    /**
-     * تسجيل وتوثيق التقييمات التفاعلية المتبادلة
-     */
     public function rate(Request $request)
     {
         $user = Auth::user();
 
-        // [تصفية وفلترة المدخلات تلقائياً]: استبعاد أي تقييم غير معبأ بالكامل (مثل المندوب غير الموجود) قبل التحقق [8]
         $filteredRatings = collect($request->ratings)->filter(function ($rating) {
             return !empty($rating['ratee_id']) && !empty($rating['rating']);
         })->toArray();
 
-        // دمج البيانات المصفاة الخالية من الفراغات في الطلب ليمر التحقق بنجاح [8]
         $request->merge(['ratings' => $filteredRatings]);
 
-        // التحقق من الحقول الممرة بدقة بعد تصفيتها
         $request->validate([
             'listing_id' => ['required', 'exists:listings,id'],
-            'ratings' => ['required', 'array', 'min:1'], // يجب أن يتبقى تقييم واحد معبأ على الأقل
+            'ratings' => ['required', 'array', 'min:1'],
             'ratings.*.ratee_id' => ['required', 'exists:users,id'],
             'ratings.*.rating' => ['required', 'integer', 'between:1,5'],
             'ratings.*.comment' => ['nullable', 'string', 'max:500'],
             'ratings.*.type' => ['required', 'string'],
         ]);
 
-        // جلب الوجبة المحددة من قاعدة البيانات
         $listing = Listing::findOrFail($request->listing_id);
 
         if ($listing->status !== 'completed') {
             return redirect()->back()->with('error', 'لا يمكن تقييم معاملة لم تكتمل بعد.');
         }
 
-        // حماية برمجية: فقط أطراف هذه المعاملة الثلاثة (المتبرع/الجمعية/المندوب) يحق لهم التقييم
         $participantIds = [$listing->user_id, $listing->receiver_id, $listing->driver_id];
         if (!in_array($user->id, $participantIds)) {
             return redirect()->back()->with('error', 'غير مصرح لك بتقييم معاملة لم تكن طرفاً فيها.');
         }
 
         foreach ($request->ratings as $rData) {
-            // حماية برمجية إضافية: يجب أن يكون المُقيَّم أيضاً طرفاً فعلياً في نفس المعاملة، ولا يقيّم المستخدم نفسه
             if (!in_array($rData['ratee_id'], $participantIds) || (int) $rData['ratee_id'] === $user->id) {
                 continue;
             }
@@ -617,3 +540,4 @@ class ListingController extends Controller
             ->with('success', 'شكراً لك! تم تسجيل تقييمك ومساهمتك في بناء مجتمع جود الآمن والموثوق.');
     }
 }
+

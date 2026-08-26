@@ -19,7 +19,7 @@ class ReservationCancelledNotification extends Notification
 
     public function via($notifiable): array
     {
-        return ['database']; // حفظه بجدول الإشعارات ليعرض بجرس الجمعية
+        return ['database'];
     }
 
     public function toArray($notifiable): array

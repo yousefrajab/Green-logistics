@@ -6,20 +6,13 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('profiles', function (Blueprint $table) {
-            // حقل نصي اختياري لحفظ مسار الصورة الشخصية المرفوعة
             $table->string('avatar')->nullable();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
 {
     Schema::table('profiles', function (Blueprint $table) {
@@ -27,3 +20,4 @@ return new class extends Migration
     });
 }
 };
+

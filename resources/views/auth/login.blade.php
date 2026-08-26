@@ -1,6 +1,5 @@
 <x-guest-layout>
 
-    <!-- ================= HEADER ================= -->
     <div class="mb-8">
         <div class="flex items-center justify-between">
             <div>
@@ -8,17 +7,16 @@
                 <p class="mt-2 text-sm leading-7 text-charcoal-muted">سجل الدخول للوصول إلى لوحة التحكم الخاصة بك.</p>
             </div>
 
-            <!-- زر الإضاءة والتبديل بين الفاتح والداكن (الآن يعمل بالكامل بـ Alpine.js!) -->
             <button
                 type="button"
                 @click="darkMode = !darkMode"
                 class="h-11 w-11 flex items-center justify-center rounded-full border border-cream-300 text-charcoal-muted transition hover:bg-cream-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-charcoal/80"
             >
-                <!-- أيقونة الشمس (تظهر فقط في الوضع الداكن للرجوع للفاتح) -->
+
                 <svg x-show="darkMode" class="h-5 w-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 7a5 5 0 100 10 5 5 0 000-10z" />
                 </svg>
-                <!-- أيقونة القمر (تظهر فقط في الوضع الفاتح للانتقال للداكن) -->
+
                 <svg x-show="!darkMode" class="h-5 w-5 text-charcoal-muted animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                 </svg>
@@ -26,22 +24,16 @@
         </div>
     </div>
 
-
-    <!-- ================= SESSION STATUS ================= -->
     <x-auth-session-status class="mb-5" :status="session('status')" />
 
-
-    <!-- ================= LOGIN FORM ================= -->
     <div x-data="{ activeRole: 'donor' }">
         <form method="POST" action="{{ route('login') }}" class="space-y-5">
             @csrf
 
-            <!-- ================= ACCOUNT TYPE ================= -->
             <div>
                 <label class="mb-2 block text-sm font-semibold text-charcoal">نوع الحساب</label>
                 <div class="grid grid-cols-3 overflow-hidden rounded-xl border border-cream-300 bg-white">
-                    
-                    <!-- Admin (جهة مستلمة) -->
+
                     <button type="button" @click="activeRole = 'receiver'"
                         :class="activeRole === 'receiver' ? 'bg-terracotta-50 text-terracotta-700 border-l border-terracotta-500' : 'text-charcoal-muted hover:bg-cream-100 border-l border-cream-300'"
                         class="flex min-h-[74px] flex-col items-center justify-center gap-1 transition"
@@ -52,7 +44,6 @@
                         <span class="text-xs font-bold">جهة مستلمة</span>
                     </button>
 
-                    <!-- Partner (جهة متبرعة) -->
                     <button type="button" @click="activeRole = 'donor'"
                         :class="activeRole === 'donor' ? 'bg-terracotta-50 text-terracotta-700 border-l border-terracotta-500' : 'text-charcoal-muted hover:bg-cream-100 border-l border-cream-300'"
                         class="flex min-h-[74px] flex-col items-center justify-center gap-1 transition"
@@ -63,7 +54,6 @@
                         <span class="text-xs font-semibold">جهة متبرعة</span>
                     </button>
 
-                    <!-- Driver -->
                     <button type="button" @click="activeRole = 'driver'"
                         :class="activeRole === 'driver' ? 'bg-terracotta-50 text-terracotta-700' : 'text-charcoal-muted hover:bg-cream-100'"
                         class="flex min-h-[74px] flex-col items-center justify-center gap-1 transition"
@@ -76,7 +66,6 @@
                 </div>
             </div>
 
-            <!-- ================= EMAIL ================= -->
             <div>
                 <x-input-label for="email" :value="__('البريد الإلكتروني')" class="mb-2 font-semibold" />
                 <div class="relative">
@@ -90,7 +79,6 @@
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
-            <!-- ================= PASSWORD ================= -->
             <div>
                 <div class="mb-2 flex items-center justify-between">
                     <x-input-label for="password" :value="__('كلمة المرور')" class="font-semibold" />
@@ -118,7 +106,6 @@
                 <x-input-error :messages="$errors->get('password')" class="mt-2" />
             </div>
 
-            <!-- ================= REMEMBER ================= -->
             <div class="flex items-center justify-between">
                 <label for="remember_me" class="inline-flex cursor-pointer items-center">
                     <input id="remember_me" type="checkbox" class="rounded border-cream-300 text-terracotta-600 shadow-sm focus:ring-terracotta-500" name="remember">
@@ -126,7 +113,6 @@
                 </label>
             </div>
 
-            <!-- ================= LOGIN BUTTON ================= -->
             <div class="pt-1">
                 <x-primary-button class="flex w-full justify-center rounded-xl bg-terracotta-500 py-3.5 text-base font-bold shadow-lg shadow-terracotta-200 transition hover:bg-terracotta-600 hover:shadow-terracotta-200">
                     تسجيل الدخول
@@ -136,7 +122,6 @@
                 </x-primary-button>
             </div>
 
-            <!-- ================= SOCIAL LOGIN (الآن جاهزة ومربوطة بالروابط الرسمية) ================= -->
             <div class="relative py-3">
                 <div class="absolute inset-0 flex items-center">
                     <div class="w-full border-t border-cream-200"></div>
@@ -146,7 +131,6 @@
                 </div>
             </div>
 
-            <!-- أزرار جوجل ومايكروسوفت التفاعلية للربط المستقبلي بـ Laravel Socialite -->
             <div class="grid grid-cols-2 gap-3">
                 <a href="/auth/google/redirect" class="flex items-center justify-center gap-2 rounded-xl border border-cream-300 py-3 text-sm font-semibold text-charcoal-muted transition hover:bg-cream-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-charcoal/80">
                     <span class="font-bold text-lg">G</span>
@@ -159,7 +143,6 @@
                 </a>
             </div>
 
-            <!-- ================= REGISTER ================= -->
             <div class="border-t border-cream-200 pt-6 text-center">
                 <span class="text-sm text-charcoal-muted">ليس لديك حساب؟</span>
                 <a class="mr-1 text-sm font-bold text-terracotta-600 transition hover:text-terracotta-800" href="{{ route('register') }}">إنشاء حساب جديد</a>

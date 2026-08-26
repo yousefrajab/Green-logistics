@@ -19,7 +19,6 @@ class Profile extends Model
         'verified_at',
     ];
 
-    // علاقة الملف الشخصي بالمستخدم
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

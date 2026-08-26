@@ -8,7 +8,6 @@
 
     <div class="space-y-6" dir="rtl" x-data="{ open: 'start' }">
 
-        <!-- مقدمة سريعة -->
         <div class="rounded-3xl border border-cream-200 bg-white p-6 shadow-sm">
             <p class="text-sm leading-8 text-charcoal-muted">
                 الدليل ده هيشرحلك خطوة بخطوة إزاي تستخدم منصة جود حسب دورك الحالي
@@ -18,7 +17,7 @@
         </div>
 
         @if(Auth::user()->role === 'donor')
-        <!-- ===================== دليل المتبرع ===================== -->
+
         <div class="rounded-3xl border border-cream-200 bg-white p-6 shadow-sm space-y-5">
             <h3 class="font-display text-lg font-bold text-charcoal">🏨 دليل الجهة المتبرعة</h3>
 
@@ -48,7 +47,7 @@
         @endif
 
         @if(Auth::user()->role === 'receiver')
-        <!-- ===================== دليل الجمعية ===================== -->
+
         <div class="rounded-3xl border border-cream-200 bg-white p-6 shadow-sm space-y-5">
             <h3 class="font-display text-lg font-bold text-charcoal">🕌 دليل الجهة المستلمة</h3>
 
@@ -74,7 +73,7 @@
         @endif
 
         @if(Auth::user()->role === 'driver')
-        <!-- ===================== دليل المندوب ===================== -->
+
         <div class="rounded-3xl border border-cream-200 bg-white p-6 shadow-sm space-y-5">
             <h3 class="font-display text-lg font-bold text-charcoal">🚚 دليل مندوب التوصيل</h3>
 
@@ -96,7 +95,7 @@
         @endif
 
         @if(Auth::user()->role === 'admin')
-        <!-- ===================== دليل الأدمن ===================== -->
+
         <div class="rounded-3xl border border-cream-200 bg-white p-6 shadow-sm space-y-5">
             <h3 class="font-display text-lg font-bold text-charcoal">⚙️ دليل مدير النظام</h3>
 
@@ -113,7 +112,6 @@
         </div>
         @endif
 
-        <!-- ===================== أسئلة شائعة عامة ===================== -->
         <div class="rounded-3xl border border-cream-200 bg-white p-6 shadow-sm">
             <h3 class="font-display text-lg font-bold text-charcoal mb-4">أسئلة شائعة</h3>
             <div class="divide-y divide-cream-200">

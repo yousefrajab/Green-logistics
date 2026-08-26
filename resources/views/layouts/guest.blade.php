@@ -7,7 +7,6 @@
 
     <title>{{ config('app.name', 'الجود') }}</title>
 
-    <!-- Fonts: Almarai للعناوين + Cairo للنصوص -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -31,7 +30,6 @@
             min-height: 100vh;
         }
 
-        /* خلفية الخريطة — هوية المائدة: دفء تيراكوتا وعسلي بدل الأزرق الكحلي */
         .map-background {
             background:
                 radial-gradient(circle at 30% 25%, rgba(196, 80, 31, .22), transparent 25%),
@@ -103,11 +101,8 @@
             box-shadow: 0 0 0 4px rgba(196, 80, 31, .12);
         }
 
-        /* =========================================================
-             كود CSS المطور والمشحون يدوياً لتشغيل الـ Dark Mode الفاخر فوراً
-        ========================================================== */
         .dark, .dark main, .dark .bg-white {
-            background-color: #1A140D !important; /* خلفية بنية داكنة دافئة للموقع */
+            background-color: #1A140D !important;
             color: #F3EBE0 !important;
         }
         .dark .text-slate-900, .dark h2 {
@@ -144,8 +139,7 @@
     </style>
 </head>
 
-<!-- نفعّل كاش المتصفح لحفظ اختيار العميل للوضع المفضل (فاتح/داكن) عبر تتبع المتغير بـ Alpine -->
-<body 
+<body
     x-data="{ darkMode: localStorage.getItem('darkMode') === 'true' }"
     x-init="$watch('darkMode', val => localStorage.setItem('darkMode', val))"
     :class="{ 'dark': darkMode }"
@@ -154,7 +148,6 @@
 
 <div class="login-page flex min-h-screen flex-col md:flex-row" dir="ltr">
 
-    <!-- LEFT SIDE - LOGISTICS MAP -->
     <section class="relative hidden min-h-screen overflow-hidden md:flex md:w-1/2 map-background text-white" dir="rtl">
         <div class="map-grid absolute inset-0 opacity-40"></div>
         <div class="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-terracotta-500/10 blur-3xl"></div>
@@ -194,7 +187,6 @@
             </g>
         </svg>
 
-        <!-- TOP BRAND -->
         <div class="relative z-20 flex w-full flex-col justify-between p-8 xl:p-10">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -215,7 +207,6 @@
                 </div>
             </div>
 
-            <!-- CENTER MESSAGE -->
             <div class="relative z-20 my-auto max-w-xl py-16">
                 <span class="inline-flex items-center rounded-full border border-terracotta-400/20 bg-terracotta-500/10 px-4 py-1.5 text-xs font-semibold text-terracotta-300">مشروع وطني مستدام</span>
                 <h2 class="font-display mt-5 text-4xl font-extrabold leading-[1.35] text-cream-100 xl:text-5xl">معاً نحول الفائض <span class="text-honey-300">إلى قيمة.</span></h2>
@@ -224,8 +215,6 @@
                 </p>
             </div>
 
-            <!-- IMPACT CARD -->
-            <!-- ================= IMPACT CARD (الآن ديناميكي وحقيقي 100%) ================= -->
             <div class="glass-card relative z-20 rounded-3xl p-6">
 
                 <div class="mb-5 text-center">
@@ -240,7 +229,6 @@
 
                 <div class="grid grid-cols-3 divide-x divide-x-reverse divide-white/10">
 
-                    <!-- وجبات تم إنقاذها (تحديث المسمى ليكون متوافقاً مع حساب الوجبات الحقيقي) -->
                     <div class="text-center">
                         <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-terracotta-500/15">
                             <svg class="h-6 w-6 text-terracotta-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -257,7 +245,6 @@
                         </p>
                     </div>
 
-                    <!-- شاحنة/مندوب يعمل الآن -->
                     <div class="text-center">
                         <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-honey-500/15">
                             <svg class="h-6 w-6 text-honey-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -274,7 +261,6 @@
                         </p>
                     </div>
 
-                    <!-- جمعية شريكة نشطة -->
                     <div class="text-center">
                         <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-terracotta-500/15">
                             <svg class="h-6 w-6 text-terracotta-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -301,7 +287,6 @@
 
             </div>
 
-            <!-- Bottom security -->
             <div class="relative z-20 mt-6 flex items-center justify-center gap-8 text-xs text-cream-300/60">
                 <span class="flex items-center gap-2">
                     <svg class="h-4 w-4 text-terracotta-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -325,10 +310,9 @@
         </div>
     </section>
 
-    <!-- RIGHT SIDE - FORM -->
     <main class="flex min-h-screen w-full items-center justify-center bg-cream px-6 py-10 sm:px-10 md:w-1/2 transition-colors duration-300" dir="rtl">
         <div class="w-full max-w-xl">
-            <!-- Mobile Logo -->
+
             <div class="mb-10 flex items-center justify-center gap-3 md:hidden">
                 <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-terracotta-500 text-white shadow-lg shadow-terracotta-200">
                     <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">

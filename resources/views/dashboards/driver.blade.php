@@ -1,6 +1,5 @@
 <div class="space-y-6" dir="rtl">
 
-    <!-- عرض الإشعارات -->
     @if(session('success'))
         <div class="bg-terracotta-50 border-r-4 border-terracotta-500 p-4 rounded-xl shadow-sm">
             <p class="text-sm font-semibold text-terracotta-700">{{ session('success') }}</p>
@@ -12,10 +11,9 @@
         </div>
     @endif
 
-    <!-- 1. الشحنات النشطة الحالية -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
         <h3 class="text-lg font-bold text-charcoal mb-4">شحناتي النشطة الحالية</h3>
-        
+
         @php
             $myActiveDeliveries = \App\Models\Listing::with(['user.profile', 'receiver.profile', 'items'])
                 ->where('driver_id', Auth::user()->id)
@@ -39,8 +37,7 @@
                                 @endif
                             </div>
                             <p class="text-xs text-charcoal-soft font-semibold">📦 كمية الصنف الأول: {{ $delivery->quantity }} | 📁 تصنيف: {{ $delivery->category }}</p>
-                            
-                            <!-- عرض تفصيلي لكامل الشحنة -->
+
                             @if($delivery->items->count() > 0)
                                 <div class="p-4 bg-white border border-cream-200 rounded-xl space-y-2">
                                     <p class="text-[10px] font-bold text-charcoal-soft flex items-center">
@@ -62,7 +59,7 @@
                                 <div class="flex items-start">
                                     <span class="w-2.5 h-2.5 rounded-full bg-terracotta-500 ml-2 mt-1 shrink-0 animate-pulse"></span>
                                     <p>
-                                        <strong class="text-green-700">1. من المتبرع (الاستلام):</strong> 
+                                        <strong class="text-green-700">1. من المتبرع (الاستلام):</strong>
                                         <span class="font-bold text-charcoal">{{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}</span> - العنوان: {{ $delivery->address }}
                                         <a href="https://www.google.com/maps/search/?api=1&query={{ $delivery->latitude ?? 31.5000 }},{{ $delivery->longitude ?? 34.4667 }}" target="_blank" class="text-terracotta-500 hover:text-terracotta-700 font-bold mr-2 inline-flex items-center">
                                             🗺️ تتبع الاتجاهات
@@ -72,7 +69,7 @@
                                 <div class="flex items-start">
                                     <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 ml-2 mt-1 shrink-0"></span>
                                     <p>
-                                        <strong class="text-indigo-700">2. إلى (الجمعية):</strong> 
+                                        <strong class="text-indigo-700">2. إلى (الجمعية):</strong>
                                         <span class="font-bold text-charcoal">{{ $delivery->receiver?->profile?->organization_name ?? $delivery->receiver?->name }}</span> - العنوان: {{ $delivery->receiver?->profile?->address ?? 'عنوان الجمعية غير متوفر' }}
                                         <a href="https://www.google.com/maps/search/?api=1&query={{ $delivery->receiver?->profile?->latitude ?? 31.5000 }},{{ $delivery->receiver?->profile?->longitude ?? 34.4667 }}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-bold mr-2 inline-flex items-center">
                                             🗺️ تتبع الاتجاهات
@@ -80,8 +77,7 @@
                                     </p>
                                 </div>
                             </div>
-                            
-                            <!-- ميزة المحادثة الفورية بـ Alpine.js للمندوب -->
+
                             <div x-data="{
                                 chatOpen: false,
                                 newMessage: '',
@@ -154,7 +150,6 @@
                             </div>
                         </div>
 
-                        <!-- أزرار التوصيل ومطابقة كود الأمان -->
                         <div class="mt-4 md:mt-0 shrink-0">
                             @if($delivery->status === 'reserved')
                                 <form method="POST" action="{{ route('listings.pickup-delivery', $delivery->id) }}">
@@ -181,10 +176,9 @@
         @endif
     </div>
 
-    <!-- 2. طلبات التوصيل المتاحة بالمنصة -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
         <h3 class="text-lg font-bold text-charcoal mb-4">طلبات توصيل متاحة حالياً</h3>
-        
+
         @php
             $availableDeliveries = \App\Models\Listing::with(['user.profile', 'receiver.profile', 'items'])
                 ->where('status', 'reserved')
@@ -204,7 +198,7 @@
                         <div>
                             <h4 class="text-md font-bold text-charcoal">{{ $delivery->title }}</h4>
                             <p class="text-xs text-charcoal-soft mt-1">📦 كمية الصنف الأول: {{ $delivery->quantity }} | 🕒 صالح حتى: {{ $delivery->expiry_time->format('Y-m-d H:i') }}</p>
-                            
+
                             @if($delivery->items->count() > 1)
                                 <div class="mt-4 p-4 bg-white border border-cream-300/50 rounded-2xl space-y-2">
                                     <p class="text-[10px] font-bold text-charcoal-soft">📦 سلة الأطعمة المشمولة بداخل الشحنة:</p>
@@ -221,12 +215,12 @@
 
                             <div class="mt-4 space-y-2 text-xs text-charcoal-muted border-t border-cream-300/60 pt-3">
                                 <p>
-                                    <strong>📍 نقطة الاستلام:</strong> 
+                                    <strong>📍 نقطة الاستلام:</strong>
                                     {{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }} ({{ $delivery->address }})
                                     <a href="https://www.google.com/maps/search/?api=1&query={{ $delivery->latitude ?? 31.5000 }},{{ $delivery->longitude ?? 34.4667 }}" target="_blank" class="text-terracotta-500 hover:text-terracotta-700 font-bold mr-1.5">🗺️ معاينة الاستلام</a>
                                 </p>
                                 <p>
-                                    <strong>🏁 نقطة التسليم:</strong> 
+                                    <strong>🏁 نقطة التسليم:</strong>
                                     {{ $delivery->receiver?->profile?->organization_name ?? $delivery->receiver?->name }} ({{ $delivery->receiver?->profile?->address ?? 'مقر الجمعية' }})
                                     <a href="https://www.google.com/maps/search/?api=1&query={{ $delivery->receiver?->profile?->latitude ?? 31.5000 }},{{ $delivery->receiver?->profile?->longitude ?? 34.4667 }}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-bold mr-1.5">🗺️ معاينة التسليم</a>
                                 </p>
@@ -253,10 +247,9 @@
         @endif
     </div>
 
-    <!-- 3. سجل عمليات التوصيل المنجزة (مجهز بنظام التقييم الفاخر لتقييم المتبرعين!) -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6" x-data="{ openRateModal: false, activeListingId: null, rateeDonorId: null, donorName: '' }">
         <h3 class="text-lg font-bold text-charcoal mb-4">سجل العمليات التي قمت بتوصيلها بنجاح</h3>
-        
+
         @php
             $myCompletedDeliveries = \App\Models\Listing::with(['user.profile', 'receiver.profile', 'items'])
                 ->where('driver_id', Auth::user()->id)
@@ -290,12 +283,9 @@
             </div>
         @endif
 
-        <!-- =========================================================
-             مودال التقييم الذهبي للمندوب لتقييم المتبرع بـ Alpine.js [6]
-        ========================================================== -->
         <div x-show="openRateModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
             <div class="bg-white rounded-3xl max-w-md w-full border border-cream-200 p-8 shadow-2xl relative text-right space-y-6">
-                
+
                 <div class="flex justify-between items-center pb-4 border-b border-cream-200">
                     <h4 class="text-md font-bold text-charcoal flex items-center">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ml-2 animate-pulse"></span>
@@ -304,11 +294,9 @@
                     <button type="button" @click="openRateModal = false" class="text-charcoal-soft hover:text-charcoal-muted font-bold text-lg focus:outline-none">✕</button>
                 </div>
 
-                <!-- تم تثبيت مسار التوجيه للرابط الثابت هنا بنجاح لمنع الـ MethodNotAllowed [8] -->
                 <form method="POST" action="{{ route('listings.rate') }}" class="space-y-6">
                     @csrf
-                    
-                    <!-- حقل التعريف المخفي والمربوط بـ Alpine [8] -->
+
                     <input type="hidden" name="listing_id" :value="activeListingId">
 
                     <div class="space-y-3" x-data="{ stars: 0 }">
@@ -323,7 +311,7 @@
                             </template>
                         </div>
                         <input type="hidden" x-ref="ratingInput" name="ratings[0][rating]" required>
-                        <!-- تم تعديل الرمز المزدوج هنا ليعمل بنجاح [6] -->
+
                         <input type="hidden" name="ratings[0][ratee_id]" :value="rateeDonorId">
                         <input type="hidden" name="ratings[0][type]" value="donor_by_driver">
 

@@ -106,7 +106,6 @@ class ListingLifecycleTest extends TestCase
         $listing->refresh();
         $this->assertSame('picked_up', $listing->status);
 
-        // رمز خاطئ يجب أن يفشل ولا يكمل الطلب
         $wrongCode = $this->actingAs($driver)->post("/listings/{$listing->id}/complete-delivery", [
             'verification_code' => $listing->verification_code + 1,
         ]);
@@ -135,3 +134,4 @@ class ListingLifecycleTest extends TestCase
         $this->assertSame('picked_up', $listing->status);
     }
 }
+
