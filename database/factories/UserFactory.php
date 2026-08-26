@@ -42,4 +42,29 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function donor(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'donor', 'status' => 'active']);
+    }
+
+    public function receiver(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'receiver', 'status' => 'active']);
+    }
+
+    public function driver(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'driver', 'status' => 'active']);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => 'admin', 'status' => 'active']);
+    }
+
+    public function pendingVerification(): static
+    {
+        return $this->state(fn (array $attributes) => ['status' => 'pending_verification']);
+    }
 }

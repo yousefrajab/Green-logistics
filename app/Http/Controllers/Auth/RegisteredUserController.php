@@ -47,7 +47,7 @@ class RegisteredUserController extends Controller
 
         // [القفل الأمني التلقائي في الخلفية] [8]
         // السائقين يتم تفعيلهم فوراً، بينما الفنادق (Donors) والجمعيات (Receivers) تبدأ معلقة إجبارياً بانتظار الإدارة لتوثيقهم
-        $status = 'pending_verification';
+        $status = $request->role === 'driver' ? 'active' : 'pending_verification';
 
         // 1. إنشاء حساب المستخدم بالحالة المعلقة
         $user = User::create([
