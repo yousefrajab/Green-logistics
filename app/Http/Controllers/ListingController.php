@@ -259,7 +259,7 @@ class ListingController extends Controller
     {
         $user = Auth::user();
 
-        if ($listing->user_id !== $user->id || $listing->status === 'completed') {
+        if ($user->cannot('update', $listing)) {
             return redirect()->route('dashboard')->with('error', 'غير مصرح لك بتعديل هذا الإعلان في حالته الحالية.');
         }
 
@@ -273,7 +273,7 @@ class ListingController extends Controller
     {
         $user = Auth::user();
 
-        if ($listing->user_id !== $user->id || $listing->status === 'completed') {
+        if ($user->cannot('update', $listing)) {
             return redirect()->route('dashboard')->with('error', 'عملية غير مصرح بها.');
         }
 
@@ -320,12 +320,8 @@ class ListingController extends Controller
     {
         $user = Auth::user();
 
-        if ($listing->user_id !== $user->id) {
-            return redirect()->route('dashboard')->with('error', 'غير مصرح لك بحذف هذا الإعلان.');
-        }
-
-        if (in_array($listing->status, ['picked_up', 'completed'])) {
-            return redirect()->route('dashboard')->with('error', 'لا يمكن حذف إعلان قيد التوصيل أو مكتمل بالفعل.');
+        if ($user->cannot('delete', $listing)) {
+            return redirect()->route('dashboard')->with('error', 'غير مصرح لك بحذف هذا الإعلان في حالته الحالية.');
         }
 
         $listing->delete();
@@ -340,12 +336,8 @@ class ListingController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->id !== $listing->user_id && $user->id !== $listing->receiver_id) {
-            return redirect()->route('dashboard')->with('error', 'غير مصرح لك بإلغاء حجز هذا الطلب.');
-        }
-
-        if (!in_array($listing->status, ['reserved', 'picked_up'])) {
-            return redirect()->route('dashboard')->with('error', 'لا يمكن إلغاء الحجز في الحالة الحالية للطلب.');
+        if ($user->cannot('cancel', $listing)) {
+            return redirect()->route('dashboard')->with('error', 'غير مصرح لك بإلغاء حجز هذا الطلب في حالته الحالية.');
         }
 
         $driver = $listing->driver;
@@ -401,7 +393,7 @@ class ListingController extends Controller
             abort(403, 'غير مصرح لك بعرض هذا الإيصال.');
         }
 
-        if ($listing->status !== 'completed') {
+        if ($user->cannot('viewReceipt', $listing)) {
             return redirect()->route('dashboard')->with('error', 'لا يمكن إصدار إيصال تسليم لوجبة لم تكتمل دورتها اللوجستية بعد.');
         }
 
@@ -486,7 +478,7 @@ class ListingController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role !== 'donor') {
+        if ($user->role !== 'donor' || $user->status !== 'active') {
             abort(403, 'غير مصرح لك بتوليد مفاتيح الربط.');
         }
 
@@ -494,7 +486,12 @@ class ListingController extends Controller
             'token_name' => ['required', 'string', 'max:255'],
         ]);
 
-        $token = $user->createToken($request->token_name)->plainTextToken;
+        // صلاحية محدودة بنشر الإعلانات فقط، وانتهاء صلاحية بعد سنة بدل رمز صالح للأبد
+        $token = $user->createToken(
+            $request->token_name,
+            ['listings:create'],
+            now()->addYear()
+        )->plainTextToken;
 
         return redirect()->back()->with('success_token', $token);
     }

@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use App\Models\Listing;
 use App\Models\User;
+use Carbon\Carbon;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // لتوليد نصوص التواريخ النسبية (diffForHumans) بالعربية بدل الإنجليزية
+        Carbon::setLocale(app()->getLocale());
+
         // View Composer لحقن أرقام الإحصائيات الحقيقية تلقائياً في صفحة الدخول والتسجيل
         View::composer('layouts.guest', function ($view) {
             

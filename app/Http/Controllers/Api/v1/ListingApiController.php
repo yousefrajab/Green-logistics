@@ -26,6 +26,14 @@ class ListingApiController extends Controller
             ], 403);
         }
 
+        // التأكد من أن الرمز نفسه له صلاحية نشر الإعلانات تحديداً، وليس رمزاً بصلاحية أضيق
+        if (! $request->user()->currentAccessToken()->can('listings:create')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'رمز الوصول هذا لا يملك صلاحية نشر الإعلانات.'
+            ], 403);
+        }
+
         // التحقق من بيانات حمولة الـ JSON الواردة من الكاشير بدقة
         $request->validate([
             'title' => ['required', 'string', 'max:255'],
