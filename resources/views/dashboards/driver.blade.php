@@ -268,43 +268,25 @@
         @if($myCompletedDeliveries->isEmpty())
             <p class="text-sm text-charcoal-soft">لا توجد عمليات توصيل منجزة ومسجلة باسمك بعد.</p>
         @else
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-cream-200 text-right">
-                    <thead class="bg-cream-100/50">
-                        <tr>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">اسم الوجبة الشحنة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">من (المتبرع)</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">إلى (الجمعية)</th>
-                            {{-- <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الأصناف الموصلة</th> --}}
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">وقت التوصيل الفعلي</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الحالة والموثوقية</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-cream-200">
-                        @foreach($myCompletedDeliveries as $delivery)
-                            <tr class="hover:bg-cream-100/30 transition-colors">
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-charcoal">{{ $delivery->title }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-charcoal-muted">{{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-charcoal-muted">{{ $delivery->receiver?->profile?->organization_name ?? $delivery->receiver?->name }}</td>
-                                
-                                {{-- <td class="px-6 py-4 whitespace-nowrap text-xs text-charcoal-muted space-y-1 font-semibold">
-                                    @foreach($delivery->items as $subItem)
-                                        <p>📍 {{ $subItem->title }} ({{ $subItem->quantity }})</p>
-                                    @endforeach
-                                </td> --}}
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-charcoal-soft font-medium">{{ $delivery->updated_at->format('Y-m-d H:i') }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold flex items-center space-x-2 space-x-reverse h-full pt-6">
-                                    <span class="px-2.5 py-1 inline-flex rounded-full bg-green-50 text-green-700 border border-green-200">مكتمل ومسلّم</span>
-                                    
-                                    <!-- زر التقييم التفاعلي لتقييم المتبرع من قِبل المندوب -->
-                                    <button type="button" @click="activeListingId = {{ $delivery->id }}; rateeDonorId = {{ $delivery->user_id }}; donorName = '{{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}'; openRateModal = true" class="inline-flex items-center px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg transition-colors focus:outline-none">
-                                        ⭐ تقييم المتبرع
-                                    </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                @foreach($myCompletedDeliveries as $delivery)
+                    <div class="rounded-2xl border border-cream-200 bg-cream-100/40 p-5 flex flex-col gap-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+                        <div class="flex items-start justify-between gap-3">
+                            <h4 class="text-sm font-bold text-charcoal leading-snug">{{ $delivery->title }}</h4>
+                            <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-green-50 text-green-700 border border-green-200">مكتمل ومسلّم</span>
+                        </div>
+
+                        <div class="text-[11px] text-charcoal-muted space-y-1.5">
+                            <p>🏨 من: <span class="font-semibold text-charcoal">{{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}</span></p>
+                            <p>🕌 إلى: <span class="font-semibold text-charcoal">{{ $delivery->receiver?->profile?->organization_name ?? $delivery->receiver?->name }}</span></p>
+                            <p>📅 وقت التوصيل: <span class="font-semibold text-charcoal">{{ $delivery->updated_at->format('Y-m-d H:i') }}</span></p>
+                        </div>
+
+                        <div class="pt-3 border-t border-cream-200 mt-auto">
+                            <button type="button" @click="activeListingId = {{ $delivery->id }}; rateeDonorId = {{ $delivery->user_id }}; donorName = '{{ $delivery->user?->profile?->organization_name ?? $delivery->user?->name }}'; openRateModal = true" class="text-xs font-bold text-amber-600 hover:text-amber-800 transition-colors focus:outline-none">⭐ تقييم المتبرع</button>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         @endif
 

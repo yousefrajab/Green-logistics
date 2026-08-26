@@ -367,54 +367,36 @@
         @if($myCompletedListings->isEmpty())
             <p class="text-sm text-charcoal-soft">لا توجد عمليات استلام مكتملة وموثقة في سجلكم بعد.</p>
         @else
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-cream-200 text-right">
-                    <thead class="bg-cream-100/50">
-                        <tr>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الوجبة الشحنة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الجهة المتبرعة والمندوب</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الأصناف الموفرة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">تاريخ الاستلام الفعلي</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الحالة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الإيصال والتوثيق</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-cream-200">
-                        @foreach($myCompletedListings as $completedListing)
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-charcoal">{{ $completedListing->title }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-medium">
-                                    <div class="font-bold text-charcoal">{{ $completedListing->user?->profile?->organization_name ?? $completedListing->user?->name }}</div>
-                                    @if($completedListing->driver_id)
-                                        <div class="text-[11px] text-indigo-600 font-bold mt-1.5 flex items-center">
-                                            🚚 المندوب: {{ $completedListing->driver?->name }} (هاتف: {{ $completedListing->driver?->profile?->phone ?? 'غير متوفر' }})
-                                        </div>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs text-charcoal-muted space-y-1 font-semibold">
-                                    @foreach($completedListing->items as $subItem)
-                                        <p>📍 {{ $subItem->title }} ({{ $subItem->quantity }})</p>
-                                    @endforeach
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-charcoal-soft font-medium">{{ $completedListing->updated_at->format('Y-m-d H:i') }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">تم التسليم بنجاح</span>
-                                </td>
-                                
-                                <!-- أزرار الإجراءات للجمعية -->
-                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold flex items-center space-x-2 space-x-reverse h-full pt-6">
-                                    <a href="{{ route('listings.receipt', $completedListing->id) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-cream-200 hover:bg-slate-200 text-charcoal rounded-lg transition-colors">
-                                        📋 إيصال الاستلام
-                                    </a>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                @foreach($myCompletedListings as $completedListing)
+                    <div class="rounded-2xl border border-cream-200 bg-cream-100/40 p-5 flex flex-col gap-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+                        <div class="flex items-start justify-between gap-3">
+                            <h4 class="text-sm font-bold text-charcoal leading-snug">{{ $completedListing->title }}</h4>
+                            <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">تم التسليم</span>
+                        </div>
 
-                                    <button type="button" @click="activeListingId = {{ $completedListing->id }}; rateeDonorId = {{ $completedListing->user_id }}; rateeDriverId = {{ $completedListing->driver_id ?? 'null' }}; driverName = '{{ $completedListing->driver?->name ?? '' }}'; openRateModal = true" class="inline-flex items-center px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg transition-colors focus:outline-none">
-                                        ⭐ تقييم التجربة
-                                    </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        <div class="text-[11px] text-charcoal-muted space-y-1.5">
+                            <p>🏨 من: <span class="font-semibold text-charcoal">{{ $completedListing->user?->profile?->organization_name ?? $completedListing->user?->name }}</span></p>
+                            @if($completedListing->driver_id)
+                                <p class="text-indigo-600">🚚 المندوب: <span class="font-bold">{{ $completedListing->driver?->name }}</span> ({{ $completedListing->driver?->profile?->phone ?? 'هاتف غير متوفر' }})</p>
+                            @endif
+                            <p>📅 تاريخ الاستلام: <span class="font-semibold text-charcoal">{{ $completedListing->updated_at->format('Y-m-d H:i') }}</span></p>
+                        </div>
+
+                        @if($completedListing->items->isNotEmpty())
+                            <div class="text-[11px] text-charcoal-muted space-y-1 pt-1 border-t border-cream-200">
+                                @foreach($completedListing->items as $subItem)
+                                    <p>📍 {{ $subItem->title }} <span class="text-charcoal-soft">({{ $subItem->quantity }})</span></p>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold pt-3 border-t border-cream-200 mt-auto">
+                            <a href="{{ route('listings.receipt', $completedListing->id) }}" target="_blank" class="text-charcoal-muted hover:text-charcoal transition-colors">📋 إيصال الاستلام</a>
+                            <button type="button" @click="activeListingId = {{ $completedListing->id }}; rateeDonorId = {{ $completedListing->user_id }}; rateeDriverId = {{ $completedListing->driver_id ?? 'null' }}; driverName = '{{ $completedListing->driver?->name ?? '' }}'; openRateModal = true" class="text-amber-600 hover:text-amber-800 transition-colors focus:outline-none">⭐ تقييم التجربة</button>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         @endif
 
