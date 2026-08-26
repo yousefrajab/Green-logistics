@@ -6,8 +6,8 @@
     
     <!-- عرض الإشعارات -->
     @if(session('success'))
-        <div class="bg-emerald-50 border-r-4 border-emerald-500 p-4 rounded-xl shadow-sm">
-            <p class="text-sm font-semibold text-emerald-800">{{ session('success') }}</p>
+        <div class="bg-terracotta-50 border-r-4 border-terracotta-500 p-4 rounded-xl shadow-sm">
+            <p class="text-sm font-semibold text-terracotta-700">{{ session('success') }}</p>
         </div>
     @endif
     @if(session('error'))
@@ -17,8 +17,8 @@
     @endif
 
     <!-- 1. قسم تتبع الشحنات الحالية -->
-    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
-        <h3 class="text-lg font-bold text-slate-900 mb-6">تتبع شحناتنا الحالية ومتابعة وصولها</h3>
+    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
+        <h3 class="text-lg font-bold text-charcoal mb-6">تتبع شحناتنا الحالية ومتابعة وصولها</h3>
         
         @php
             $myReservedListings = \App\Models\Listing::with(['user.profile', 'driver.profile', 'items'])
@@ -54,13 +54,13 @@
                             }
                         }"
                         x-init="setInterval(() => checkStatus(), 4000)"
-                        class="border border-slate-100 rounded-2xl p-6 bg-slate-50/40 space-y-6"
+                        class="border border-cream-200 rounded-2xl p-6 bg-cream-100/40 space-y-6"
                     >
                         
-                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center pb-4 border-b border-slate-200/60">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center pb-4 border-b border-cream-300/60">
                             <div>
-                                <h4 class="text-md font-extrabold text-slate-900">{{ $listing->title }}</h4>
-                                <p class="text-xs text-slate-400 mt-1">الجهة المتبرعة: {{ $listing->user?->profile?->organization_name ?? $listing->user?->name }} | مكان الاستلام: {{ $listing->address }}</p>
+                                <h4 class="text-md font-extrabold text-charcoal">{{ $listing->title }}</h4>
+                                <p class="text-xs text-charcoal-soft mt-1">الجهة المتبرعة: {{ $listing->user?->profile?->organization_name ?? $listing->user?->name }} | مكان الاستلام: {{ $listing->address }}</p>
                             </div>
                             
                             <div class="mt-4 md:mt-0">
@@ -75,14 +75,14 @@
 
                         <!-- معلومات المندوب -->
                         <div>
-                            <div x-show="driverId" x-transition class="flex items-center justify-between p-4 bg-white border border-slate-100 rounded-xl" style="display: none;">
+                            <div x-show="driverId" x-transition class="flex items-center justify-between p-4 bg-white border border-cream-200 rounded-xl" style="display: none;">
                                 <div class="flex items-center space-x-3 space-x-reverse">
                                     <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">
                                         🚚
                                     </div>
                                     <div>
-                                        <p class="text-xs text-slate-400 font-bold">المندوب المكلف بالتوصيل</p>
-                                        <p class="text-sm font-extrabold text-slate-900 mt-0.5" x-text="driverName"></p>
+                                        <p class="text-xs text-charcoal-soft font-bold">المندوب المكلف بالتوصيل</p>
+                                        <p class="text-sm font-extrabold text-charcoal mt-0.5" x-text="driverName"></p>
                                     </div>
                                 </div>
                                 <div class="text-left">
@@ -92,30 +92,30 @@
                                 </div>
                             </div>
 
-                            <div x-show="!driverId" x-transition class="flex items-center space-x-3 space-x-reverse p-4 bg-white border border-slate-100 rounded-xl">
+                            <div x-show="!driverId" x-transition class="flex items-center space-x-3 space-x-reverse p-4 bg-white border border-cream-200 rounded-xl">
                                 <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm animate-pulse">
                                     ⏳
                                 </div>
                                 <div>
                                     <p class="text-sm font-extrabold text-amber-700">بانتظار مندوب توصيل ليقبل الطلب</p>
-                                    <p class="text-xs text-slate-400 mt-0.5">سيظهر اسم المندوب وهاتفه هنا فور قبوله للمهمة اللوجستية.</p>
+                                    <p class="text-xs text-charcoal-soft mt-0.5">سيظهر اسم المندوب وهاتفه هنا فور قبوله للمهمة اللوجستية.</p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- سلة الأطعمة الفرعية المشمولة بالشحنة -->
                         @if($listing->items->count() > 0)
-                            <div class="p-4 bg-white border border-slate-100 rounded-2xl space-y-3">
-                                <p class="text-xs font-bold text-slate-400 flex items-center">
+                            <div class="p-4 bg-white border border-cream-200 rounded-2xl space-y-3">
+                                <p class="text-xs font-bold text-charcoal-soft flex items-center">
                                     <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 ml-1.5 animate-pulse"></span>
                                     سلة الأطعمة الفرعية المشمولة بالشحنة ({{ $listing->items->count() }} أصناف):
                                 </p>
-                                <div class="divide-y divide-slate-100">
+                                <div class="divide-y divide-cream-200">
                                     @foreach($listing->items as $subItem)
                                         <div class="py-2.5 flex justify-between items-center text-xs">
                                             <div class="space-y-0.5">
-                                                <span class="font-extrabold text-slate-800 block">{{ $subItem->title }}</span>
-                                                <span class="text-[9px] text-slate-400 font-bold">التصنيف: 
+                                                <span class="font-extrabold text-charcoal block">{{ $subItem->title }}</span>
+                                                <span class="text-[9px] text-charcoal-soft font-bold">التصنيف: 
                                                     @if($subItem->category === 'cooked') مطبوخ
                                                     @elseif($subItem->category === 'dry') جاف ومعلب
                                                     @elseif($subItem->category === 'fresh') طازج
@@ -123,8 +123,8 @@
                                                 </span>
                                             </div>
                                             <div class="text-left space-y-0.5 font-semibold">
-                                                <span class="text-emerald-600 block">{{ $subItem->quantity }}</span>
-                                                <span class="text-[9px] text-slate-400 block">صالح لغاية: {{ $subItem->expiry_time->format('Y-m-d H:i') }}</span>
+                                                <span class="text-terracotta-500 block">{{ $subItem->quantity }}</span>
+                                                <span class="text-[9px] text-charcoal-soft block">صالح لغاية: {{ $subItem->expiry_time->format('Y-m-d H:i') }}</span>
                                             </div>
                                         </div>
                                     @endforeach
@@ -134,32 +134,32 @@
 
                         <!-- الخط الزمني -->
                         <div class="relative py-6">
-                            <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1 bg-slate-100 rounded-full z-0"></div>
-                            <div class="absolute right-4 top-1/2 -translate-y-1/2 h-1 bg-emerald-500 rounded-full transition-all duration-700 z-0" 
+                            <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1 bg-cream-200 rounded-full z-0"></div>
+                            <div class="absolute right-4 top-1/2 -translate-y-1/2 h-1 bg-terracotta-500 rounded-full transition-all duration-700 z-0" 
                                  :style="'width: ' + (status === 'reserved' && !driverId ? '15%' : (status === 'reserved' && driverId ? '50%' : '100%')) + '; right: 1rem;'"></div>
 
                             <div class="relative z-10 flex justify-between items-center text-center">
                                 <div class="flex flex-col items-center space-y-2">
-                                    <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-emerald-100">✓</div>
-                                    <span class="text-[10px] font-bold text-slate-800">تم تأكيد الحجز</span>
+                                    <div class="w-8 h-8 rounded-full bg-terracotta-500 text-white flex items-center justify-center font-bold text-xs shadow-md shadow-terracotta-100">✓</div>
+                                    <span class="text-[10px] font-bold text-charcoal">تم تأكيد الحجز</span>
                                 </div>
 
                                 <div class="flex flex-col items-center space-y-2">
                                     <div class="w-8 h-8 rounded-full transition-all duration-500 flex items-center justify-center font-bold text-xs shadow-md"
-                                         :class="driverId ? 'bg-emerald-500 text-white shadow-emerald-100' : 'bg-amber-500 text-white animate-pulse'">
+                                         :class="driverId ? 'bg-terracotta-500 text-white shadow-terracotta-100' : 'bg-amber-500 text-white animate-pulse'">
                                         <span x-text="driverId ? '✓' : '2'"></span>
                                     </div>
-                                    <span class="text-[10px] font-bold" :class="driverId ? 'text-slate-800' : 'text-amber-600'">
+                                    <span class="text-[10px] font-bold" :class="driverId ? 'text-charcoal' : 'text-amber-600'">
                                         <span x-text="driverId ? 'المندوب جاهز للاستلام' : 'بانتظار قبول السائق'"></span>
                                     </span>
                                 </div>
 
                                 <div class="flex flex-col items-center space-y-2">
                                     <div class="w-10 h-10 rounded-full transition-all duration-500 flex items-center justify-center font-bold text-xs shadow-md"
-                                         :class="status === 'picked_up' ? 'bg-indigo-600 text-white animate-bounce' : 'bg-slate-200 text-slate-400'">
+                                         :class="status === 'picked_up' ? 'bg-indigo-600 text-white animate-bounce' : 'bg-slate-200 text-charcoal-soft'">
                                         <span>🚚</span>
                                     </div>
-                                    <span class="text-[10px] font-bold" :class="status === 'picked_up' ? 'text-indigo-600' : 'text-slate-400'">
+                                    <span class="text-[10px] font-bold" :class="status === 'picked_up' ? 'text-indigo-600' : 'text-charcoal-soft'">
                                         <span x-text="status === 'picked_up' ? 'المندوب في طريقه إليك الآن!' : 'قيد التوصيل للجمعية'"></span>
                                     </span>
                                 </div>
@@ -167,10 +167,10 @@
                         </div>
 
                         <!-- كود الأمان لتوثيق التسليم للمندوب -->
-                        <div x-show="status === 'picked_up'" x-transition class="mt-4 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl text-center space-y-1" style="display: none;">
-                            <p class="text-xs text-emerald-800 font-bold">🔐 رمز تأكيد تسليم الشحنة للمندوب</p>
-                            <p class="text-3xl font-black text-emerald-600 tracking-widest">{{ $listing->verification_code }}</p>
-                            <p class="text-[9px] text-emerald-500 font-semibold">يرجى تزويد المندوب بهذا الرمز عند وصوله وتسليمكم الوجبات ليتمكن من إنهاء مهمة التوصيل بنجاح.</p>
+                        <div x-show="status === 'picked_up'" x-transition class="mt-4 p-4 bg-terracotta-50 border border-terracotta-100 rounded-2xl text-center space-y-1" style="display: none;">
+                            <p class="text-xs text-terracotta-700 font-bold">🔐 رمز تأكيد تسليم الشحنة للمندوب</p>
+                            <p class="text-3xl font-black text-terracotta-500 tracking-widest">{{ $listing->verification_code }}</p>
+                            <p class="text-[9px] text-terracotta-500 font-semibold">يرجى تزويد المندوب بهذا الرمز عند وصوله وتسليمكم الوجبات ليتمكن من إنهاء مهمة التوصيل بنجاح.</p>
                         </div>
 
                         <!-- ميزة المحادثة الفورية بـ Alpine.js للجمعية مع المندوب والمتبرع تلقائياً -->
@@ -208,16 +208,16 @@
                             }
                         }"
                         x-init="$watch('chatOpen', value => { if (value) { fetchMessages(); setInterval(() => fetchMessages(), 3500); } })"
-                        class="border-t border-slate-200/60 pt-4"
+                        class="border-t border-cream-300/60 pt-4"
                         >
-                            <button type="button" @click="chatOpen = !chatOpen" class="w-full flex justify-between items-center px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">
+                            <button type="button" @click="chatOpen = !chatOpen" class="w-full flex justify-between items-center px-4 py-2.5 bg-cream-200 hover:bg-slate-200 text-charcoal text-xs font-bold rounded-xl transition-all">
                                 <span class="flex items-center">💬 فتح غرفة التنسيق الميداني والدردشة الثلاثية المشتركة</span>
                                 <span x-text="chatOpen ? '▲ إغلاق' : '▼ فتح'"></span>
                             </button>
 
-                            <div x-show="chatOpen" x-transition class="mt-4 border border-slate-200 rounded-2xl p-4 bg-white space-y-4" style="display: none;">
-                                <div class="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100 flex flex-wrap gap-4 text-[10px] font-bold text-slate-500">
-                                    <span class="text-emerald-700">🏨 المتبرع: {{ $listing->user?->profile?->organization_name ?? $listing->user?->name }}</span>
+                            <div x-show="chatOpen" x-transition class="mt-4 border border-cream-300 rounded-2xl p-4 bg-white space-y-4" style="display: none;">
+                                <div class="p-3 bg-terracotta-50/50 rounded-xl border border-terracotta-100 flex flex-wrap gap-4 text-[10px] font-bold text-charcoal-muted">
+                                    <span class="text-terracotta-700">🏨 المتبرع: {{ $listing->user?->profile?->organization_name ?? $listing->user?->name }}</span>
                                     <span class="text-blue-700">🕌 الجمعية (أنتم)</span>
                                     <span class="text-indigo-700">🚚 المندوب: <span x-text="driverName"></span></span>
                                 </div>
@@ -225,18 +225,18 @@
                                 <div id="chat-area-{{ $listing->id }}" class="max-h-48 overflow-y-auto space-y-3 p-1 flex flex-col scroll-smooth">
                                     <template x-for="msg in chatMessages" :key="msg.id">
                                         <div :class="msg.is_me ? 'self-start text-right' : 'self-end text-left'" class="max-w-[75%] space-y-0.5">
-                                            <p class="text-[9px] text-slate-400 font-bold" x-text="msg.user_name"></p>
-                                            <div :class="msg.is_me ? 'bg-emerald-600 text-white rounded-br-none' : 'bg-slate-100 text-slate-800 rounded-bl-none'" class="px-3.5 py-2 rounded-2xl text-xs font-semibold leading-relaxed shadow-sm">
+                                            <p class="text-[9px] text-charcoal-soft font-bold" x-text="msg.user_name"></p>
+                                            <div :class="msg.is_me ? 'bg-terracotta-500 text-white rounded-br-none' : 'bg-cream-200 text-charcoal rounded-bl-none'" class="px-3.5 py-2 rounded-2xl text-xs font-semibold leading-relaxed shadow-sm">
                                                 <span x-text="msg.message"></span>
                                             </div>
-                                            <span class="text-[8px] text-slate-400 font-semibold block" x-text="msg.time"></span>
+                                            <span class="text-[8px] text-charcoal-soft font-semibold block" x-text="msg.time"></span>
                                         </div>
                                     </template>
                                 </div>
 
-                                <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
-                                    <input type="text" x-model="newMessage" @keydown.enter.prevent="sendMessage()" placeholder="اكتب رسالتك الميدانية للتنسيق مع المتبرع والسائق..." class="flex-grow border-slate-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl text-xs py-2 px-3 bg-slate-50 font-bold">
-                                    <button type="button" @click="sendMessage()" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-colors">
+                                <div class="flex items-center gap-2 pt-3 border-t border-cream-200">
+                                    <input type="text" x-model="newMessage" @keydown.enter.prevent="sendMessage()" placeholder="اكتب رسالتك الميدانية للتنسيق مع المتبرع والسائق..." class="flex-grow border-cream-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl text-xs py-2 px-3 bg-cream-100 font-bold">
+                                    <button type="button" @click="sendMessage()" class="p-2 bg-terracotta-500 hover:bg-terracotta-700 text-white rounded-xl shadow-md transition-colors">
                                         <svg class="w-4 h-4 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                                         </svg>
@@ -252,9 +252,9 @@
     </div>
 
     <!-- 2. قسم تصفح وحجز الوجبات المتاحة حالياً -->
-    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6">
-        <h3 class="text-lg font-bold text-slate-900 mb-2">التبرعات وفائض الأطعمة المتاحة حالياً</h3>
-        <p class="text-xs text-slate-400 mb-4">عرض جغرافي حي على الخريطة التفاعلية للوجبات المتاحة حالياً حول منطقتك وسهولة حجزها.</p>
+    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
+        <h3 class="text-lg font-bold text-charcoal mb-2">التبرعات وفائض الأطعمة المتاحة حالياً</h3>
+        <p class="text-xs text-charcoal-soft mb-4">عرض جغرافي حي على الخريطة التفاعلية للوجبات المتاحة حالياً حول منطقتك وسهولة حجزها.</p>
 
         @php
             $availableListings = \App\Models\Listing::with(['user.profile', 'items'])
@@ -265,21 +265,21 @@
 
         <!-- حاوية الخريطة اللوجستية المدمجة -->
         @if(!$availableListings->isEmpty())
-            <div id="map" style="height: 320px; min-height: 320px; width: 100%;" class="rounded-2xl border border-slate-100 shadow-sm z-10 mb-6 relative"></div>
+            <div id="map" style="height: 320px; min-height: 320px; width: 100%;" class="rounded-2xl border border-cream-200 shadow-sm z-10 mb-6 relative"></div>
         @endif
 
         @if($availableListings->isEmpty())
-            <div class="text-center py-12 border-2 border-dashed border-slate-200 rounded-2xl">
-                <h3 class="mt-2 text-sm font-bold text-slate-800">لا يوجد فائض أطعمة متاح في هذه اللحظة</h3>
+            <div class="text-center py-12 border-2 border-dashed border-cream-300 rounded-2xl">
+                <h3 class="mt-2 text-sm font-bold text-charcoal">لا يوجد فائض أطعمة متاح في هذه اللحظة</h3>
                 <p class="mt-1 text-sm text-gray-500">سيتم تحديث هذه القائمة تلقائياً فور قيام أي متبرع بنشر فائض طعام جديد.</p>
             </div>
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 @foreach($availableListings as $availableListing)
-                    <div id="listing-{{ $availableListing->id }}" class="listing-card-target border border-slate-100 rounded-2xl p-5 bg-gray-50 hover:shadow-md transition-all duration-300 flex flex-col justify-between scroll-mt-24">
+                    <div id="listing-{{ $availableListing->id }}" class="listing-card-target border border-cream-200 rounded-2xl p-5 bg-gray-50 hover:shadow-md transition-all duration-300 flex flex-col justify-between scroll-mt-24">
                         <div class="space-y-3">
                             <div class="flex justify-between items-start">
-                                <h4 class="text-md font-bold text-slate-950">{{ $availableListing->title }}</h4>
+                                <h4 class="text-md font-bold text-charcoal">{{ $availableListing->title }}</h4>
                                 <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-green-100 text-green-800 border border-green-200">متاح للاستلام</span>
                             </div>
                             
@@ -289,9 +289,9 @@
                             @endphp
                             <div class="mt-1.5 flex items-center">
                                 <span class="px-2 py-0.5 text-[9px] font-extrabold rounded-md flex items-center
-                                    @if($matchScore >= 85) bg-emerald-50 text-emerald-700 border border-emerald-200
+                                    @if($matchScore >= 85) bg-terracotta-50 text-terracotta-700 border border-terracotta-200
                                     @elseif($matchScore >= 60) bg-amber-50 text-amber-700 border border-amber-200
-                                    @else bg-slate-100 text-slate-600 border border-slate-200 @endif animate-pulse"
+                                    @else bg-cream-200 text-charcoal-muted border border-cream-300 @endif animate-pulse"
                                 >
                                     🪄 ملاءمة لوجستية ذكية: {{ $matchScore }}% 
                                     @if($matchScore >= 85) (أولوية إنقاذ قصوى لقرب المسافة)
@@ -300,32 +300,32 @@
                                 </span>
                             </div>
 
-                            <p class="text-xs text-slate-400 mt-1">الجهة المتبرعة: {{ $availableListing->user?->profile?->organization_name ?? $availableListing->user?->name }}</p>
+                            <p class="text-xs text-charcoal-soft mt-1">الجهة المتبرعة: {{ $availableListing->user?->profile?->organization_name ?? $availableListing->user?->name }}</p>
                             <p class="text-sm text-gray-700 mt-3 whitespace-pre-line leading-relaxed">{{ $availableListing->description ?? 'لا يوجد وصف إضافي.' }}</p>
                             
                             <!-- [تكامل سلة الأغذية]: عرض تفاصيل السلة الكاملة للجمعية قبل حجزها! -->
                             @if($availableListing->items->count() > 1)
-                                <div class="mt-4 p-4 bg-white border border-slate-200/50 rounded-2xl space-y-2">
-                                    <p class="text-[10px] font-bold text-slate-400">📦 سلة الأطعمة المتاحة بداخل الشحنة:</p>
-                                    <div class="divide-y divide-slate-100">
+                                <div class="mt-4 p-4 bg-white border border-cream-300/50 rounded-2xl space-y-2">
+                                    <p class="text-[10px] font-bold text-charcoal-soft">📦 سلة الأطعمة المتاحة بداخل الشحنة:</p>
+                                    <div class="divide-y divide-cream-200">
                                         @foreach($availableListing->items as $subItem)
                                             <div class="py-1.5 flex justify-between items-center text-xs">
-                                                <span class="font-extrabold text-slate-700">{{ $subItem->title }}</span>
-                                                <span class="text-emerald-600 font-bold">{{ $subItem->quantity }}</span>
+                                                <span class="font-extrabold text-charcoal">{{ $subItem->title }}</span>
+                                                <span class="text-terracotta-500 font-bold">{{ $subItem->quantity }}</span>
                                             </div>
                                         @endforeach
                                     </div>
                                 </div>
                             @endif
 
-                            <div class="mt-4 space-y-2 text-xs text-slate-500">
+                            <div class="mt-4 space-y-2 text-xs text-charcoal-muted">
                                 <div class="flex items-center">🕒 صالح حتى: {{ $availableListing->expiry_time->format('Y-m-d H:i') }} ({{ $availableListing->expiry_time->diffForHumans() }})</div>
                                 <div class="flex items-center">📍 عنوان التواجد: {{ $availableListing->address }}</div>
                             </div>
                         </div>
 
                         <!-- أزرار الإجراءات وحجز الوجبة مع محدد الموقع التفاعلي ثنائي الاتجاه -->
-                        <div class="mt-5 pt-4 border-t border-slate-200 flex justify-between items-center">
+                        <div class="mt-5 pt-4 border-t border-cream-300 flex justify-between items-center">
                             <button type="button" 
                                     onclick="focusOnMapListing({{ $availableListing->id }}, {{ $availableListing->latitude ?? 31.5000 }}, {{ $availableListing->longitude ?? 34.4667 }})" 
                                     class="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
@@ -336,7 +336,7 @@
                             @if(Auth::user()->status === 'active')
                                 <form method="POST" action="{{ route('listings.reserve', $availableListing->id) }}">
                                     @csrf
-                                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-xs font-bold rounded-xl shadow-md shadow-emerald-100 text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
+                                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-xs font-bold rounded-xl shadow-md shadow-terracotta-100 text-white bg-terracotta-500 hover:bg-terracotta-700 transition-colors">
                                         حجز وتنسيق الاستلام
                                     </button>
                                 </form>
@@ -353,8 +353,8 @@
     </div>
 
     <!-- 3. سجل المواد والوجبات المستلمة سابقاً -->
-    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-6" x-data="{ openRateModal: false, activeListingId: null, rateeDonorId: null, rateeDriverId: null, driverName: '' }">
-        <h3 class="text-lg font-bold text-slate-900 mb-4">سجل الوجبات والمواد المستلمة سابقاً</h3>
+    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6" x-data="{ openRateModal: false, activeListingId: null, rateeDonorId: null, rateeDriverId: null, driverName: '' }">
+        <h3 class="text-lg font-bold text-charcoal mb-4">سجل الوجبات والمواد المستلمة سابقاً</h3>
         
         @php
             $myCompletedListings = \App\Models\Listing::with(['user.profile', 'driver.profile', 'items'])
@@ -365,45 +365,45 @@
         @endphp
 
         @if($myCompletedListings->isEmpty())
-            <p class="text-sm text-slate-400">لا توجد عمليات استلام مكتملة وموثقة في سجلكم بعد.</p>
+            <p class="text-sm text-charcoal-soft">لا توجد عمليات استلام مكتملة وموثقة في سجلكم بعد.</p>
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-100 text-right">
-                    <thead class="bg-slate-50/50">
+                <table class="min-w-full divide-y divide-cream-200 text-right">
+                    <thead class="bg-cream-100/50">
                         <tr>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الوجبة الشحنة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الجهة المتبرعة والمندوب</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الأصناف الموفرة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">تاريخ الاستلام الفعلي</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الحالة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-slate-500">الإيصال والتوثيق</th>
+                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الوجبة الشحنة</th>
+                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الجهة المتبرعة والمندوب</th>
+                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الأصناف الموفرة</th>
+                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">تاريخ الاستلام الفعلي</th>
+                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الحالة</th>
+                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الإيصال والتوثيق</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-slate-100">
+                    <tbody class="bg-white divide-y divide-cream-200">
                         @foreach($myCompletedListings as $completedListing)
                             <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-800">{{ $completedListing->title }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-charcoal">{{ $completedListing->title }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-medium">
-                                    <div class="font-bold text-slate-700">{{ $completedListing->user?->profile?->organization_name ?? $completedListing->user?->name }}</div>
+                                    <div class="font-bold text-charcoal">{{ $completedListing->user?->profile?->organization_name ?? $completedListing->user?->name }}</div>
                                     @if($completedListing->driver_id)
                                         <div class="text-[11px] text-indigo-600 font-bold mt-1.5 flex items-center">
                                             🚚 المندوب: {{ $completedListing->driver?->name }} (هاتف: {{ $completedListing->driver?->profile?->phone ?? 'غير متوفر' }})
                                         </div>
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs text-slate-500 space-y-1 font-semibold">
+                                <td class="px-6 py-4 whitespace-nowrap text-xs text-charcoal-muted space-y-1 font-semibold">
                                     @foreach($completedListing->items as $subItem)
                                         <p>📍 {{ $subItem->title }} ({{ $subItem->quantity }})</p>
                                     @endforeach
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-400 font-medium">{{ $completedListing->updated_at->format('Y-m-d H:i') }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-charcoal-soft font-medium">{{ $completedListing->updated_at->format('Y-m-d H:i') }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">تم التسليم بنجاح</span>
                                 </td>
                                 
                                 <!-- أزرار الإجراءات للجمعية -->
                                 <td class="px-6 py-4 whitespace-nowrap text-xs font-bold flex items-center space-x-2 space-x-reverse h-full pt-6">
-                                    <a href="{{ route('listings.receipt', $completedListing->id) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors">
+                                    <a href="{{ route('listings.receipt', $completedListing->id) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-cream-200 hover:bg-slate-200 text-charcoal rounded-lg transition-colors">
                                         📋 إيصال الاستلام
                                     </a>
 
@@ -422,14 +422,14 @@
              مودال التقييم الذهبي التفاعلي للجمعية الخيرية بـ Alpine.js
         ========================================================== -->
         <div x-show="openRateModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-            <div class="bg-white rounded-3xl max-w-md w-full border border-slate-100 p-8 shadow-2xl relative text-right space-y-6">
+            <div class="bg-white rounded-3xl max-w-md w-full border border-cream-200 p-8 shadow-2xl relative text-right space-y-6">
                 
-                <div class="flex justify-between items-center pb-4 border-b border-slate-100">
-                    <h4 class="text-md font-bold text-slate-900 flex items-center">
+                <div class="flex justify-between items-center pb-4 border-b border-cream-200">
+                    <h4 class="text-md font-bold text-charcoal flex items-center">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ml-2 animate-pulse"></span>
                         ⭐ تقييم تجربة الاستلام والتوصيل
                     </h4>
-                    <button type="button" @click="openRateModal = false" class="text-slate-400 hover:text-slate-600 font-bold text-lg focus:outline-none">✕</button>
+                    <button type="button" @click="openRateModal = false" class="text-charcoal-soft hover:text-charcoal-muted font-bold text-lg focus:outline-none">✕</button>
                 </div>
 
                 <!-- [تأكيد التعديل الفني]: النموذج يرسل للرابط الثابت مع الـ Hidden Input لتمرير قيم Alpine بنجاح! [8] -->
@@ -441,7 +441,7 @@
 
                     <!-- 1. تقييم الجهة المتبرعة (المرسل) -->
                     <div class="space-y-3" x-data="{ donorStars: 0 }">
-                        <label class="text-xs font-bold text-slate-700 block">1. تقييم جودة وتغليف الطعام (الجهة المتبرعة)</label>
+                        <label class="text-xs font-bold text-charcoal block">1. تقييم جودة وتغليف الطعام (الجهة المتبرعة)</label>
                         <div class="flex justify-center space-x-2 space-x-reverse pt-1">
                             <template x-for="i in 5">
                                 <button type="button" @click="donorStars = i; $refs.donorInput.value = i" class="focus:outline-none transition-transform hover:scale-115">
@@ -457,13 +457,13 @@
                         <input type="hidden" name="ratings[0][type]" value="donor_by_receiver">
 
                         <div>
-                            <textarea name="ratings[0][comment]" rows="2" class="block w-full border-slate-200 rounded-xl text-xs" placeholder="اكتب مراجعتك حول جودة وتغليف الطعام (اختياري)..."></textarea>
+                            <textarea name="ratings[0][comment]" rows="2" class="block w-full border-cream-300 rounded-xl text-xs" placeholder="اكتب مراجعتك حول جودة وتغليف الطعام (اختياري)..."></textarea>
                         </div>
                     </div>
 
                     <!-- 2. تقييم المندوب (يظهر فقط إذا كان هناك سائق مكلف بالطلب) -->
-                    <div class="space-y-3 pt-4 border-t border-slate-100" x-show="rateeDriverId" x-data="{ driverStars: 0 }" style="display: none;">
-                        <label class="text-xs font-bold text-slate-700 block">2. تقييم سرعة وتعامل المندوب (<span x-text="driverName"></span>)</label>
+                    <div class="space-y-3 pt-4 border-t border-cream-200" x-show="rateeDriverId" x-data="{ driverStars: 0 }" style="display: none;">
+                        <label class="text-xs font-bold text-charcoal block">2. تقييم سرعة وتعامل المندوب (<span x-text="driverName"></span>)</label>
                         <div class="flex justify-center space-x-2 space-x-reverse pt-1">
                             <template x-for="i in 5">
                                 <button type="button" @click="driverStars = i; $refs.driverInput.value = i" class="focus:outline-none transition-transform hover:scale-115">
@@ -479,15 +479,15 @@
                         <input type="hidden" name="ratings[1][type]" value="driver_by_receiver">
 
                         <div>
-                            <textarea name="ratings[1][comment]" rows="2" class="block w-full border-slate-200 rounded-xl text-xs" placeholder="اكتب مراجعتك حول سرعة وأدب المندوب (اختياري)..."></textarea>
+                            <textarea name="ratings[1][comment]" rows="2" class="block w-full border-cream-300 rounded-xl text-xs" placeholder="اكتب مراجعتك حول سرعة وأدب المندوب (اختياري)..."></textarea>
                         </div>
                     </div>
 
-                    <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                    <div class="flex justify-between items-center pt-4 border-t border-cream-200">
                         <button type="submit" class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md shadow-amber-100 transition-all">
                             ✓ إرسال التقييمات
                         </button>
-                        <button type="button" @click="openRateModal = false" class="text-xs font-bold text-slate-500 hover:text-slate-800">إلغاء</button>
+                        <button type="button" @click="openRateModal = false" class="text-xs font-bold text-charcoal-muted hover:text-charcoal">إلغاء</button>
                     </div>
                 </form>
             </div>
@@ -529,9 +529,9 @@
 
             var popupContent = `
                 <div class="text-right space-y-1.5" dir="rtl" style="font-family: 'Cairo', sans-serif;">
-                    <strong class="text-slate-900 block text-xs font-bold">${listing.title}</strong>
-                    <p class="text-[10px] text-slate-500 font-semibold m-0">الكمية: ${listing.quantity}</p>
-                    <p class="text-[10px] text-emerald-600 font-bold m-0">المتبرع: ${listing.donor}</p>
+                    <strong class="text-charcoal block text-xs font-bold">${listing.title}</strong>
+                    <p class="text-[10px] text-charcoal-muted font-semibold m-0">الكمية: ${listing.quantity}</p>
+                    <p class="text-[10px] text-terracotta-500 font-bold m-0">المتبرع: ${listing.donor}</p>
                     <a href="#listing-${listing.id}" class="text-[9px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline block mt-1.5">← تصفح الوجبة وحجزها الآن</a>
                 </div>
             `;
