@@ -205,12 +205,4 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/users/{user}/update-status', [AdminController::class, 'updateStatus'])->name('admin.users.update-status');
 });
 
-// مسار تسجيل الخروج المؤقت والسهل لمرحلة التطوير عبر GET [8]
-Route::get('/logout', function () {
-    Auth::logout();
-    request()->session()->invalidate();
-    request()->session()->regenerateToken();
-    return redirect('/login');
-});
-
 require __DIR__ . '/auth.php';

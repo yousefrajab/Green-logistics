@@ -37,8 +37,7 @@ class NotificationService
 
         try {
             // الاتصال بـ API الخاص بـ Twilio لإرسال الرسالة [10]
-            $response = Http::withoutVerifying()
-                ->withBasicAuth($this->twilioSid, $this->twilioToken)
+            $response = Http::withBasicAuth($this->twilioSid, $this->twilioToken)
                 ->post("https://api.twilio.com/2010-04-01/Accounts/{$this->twilioSid}/Messages.json", [
                     'To' => $to,
                     'From' => $this->twilioFrom,
@@ -65,8 +64,7 @@ class NotificationService
 
         try {
             // الاتصال بـ API الخاص بـ UltraMsg لإرسال رسالة الواتساب الفورية [10]
-            $response = Http::withoutVerifying()
-                ->post("https://api.ultramsg.com/{$this->whatsAppInstance}/messages/chat", [
+            $response = Http::post("https://api.ultramsg.com/{$this->whatsAppInstance}/messages/chat", [
                     'token' => $this->whatsAppToken,
                     'to' => $to,
                     'body' => $message,

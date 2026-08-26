@@ -50,7 +50,7 @@ class ListingController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'quantity' => ['required', 'string', 'max:100'],
             'category' => ['required', 'string', 'in:cooked,dry,fresh'],
-            'expiry_time' => ['required', 'date'], // تم تخفيف الشرط لنجاح الحفظ المحلي الدائم
+            'expiry_time' => ['required', 'date', 'after:now'],
             'address' => ['required', 'string', 'max:500'],
             'latitude' => ['nullable', 'numeric'],
             'longitude' => ['nullable', 'numeric'],
@@ -142,7 +142,7 @@ class ListingController extends Controller
             foreach ($activeDrivers as $driver) {
                 $driverPhone = $driver->profile?->phone;
                 if ($driverPhone) {
-                    $smsText = "مرحبا {$driver->name}، مهمة توصيل جديدة بانتظارك في جود! وجبة: ({$listing->title})، الاستلام من: ({$listing->address}). ادخل لقبولها: http://127.0.0.1:8000/dashboard";
+                    $smsText = "مرحبا {$driver->name}، مهمة توصيل جديدة بانتظارك في جود! وجبة: ({$listing->title})، الاستلام من: ({$listing->address}). ادخل لقبولها: " . route('dashboard');
                     $notificationService->sendSMS($driverPhone, $smsText);
                     $notificationService->sendWhatsApp($driverPhone, $smsText);
                 }
@@ -277,13 +277,12 @@ class ListingController extends Controller
             return redirect()->route('dashboard')->with('error', 'عملية غير مصرح بها.');
         }
 
-        // تم مسح after:now لتجنب تضارب التوقيت في التعديل أيضاً [8]
         $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'quantity' => ['required', 'string', 'max:100'],
             'category' => ['required', 'string', 'in:cooked,dry,fresh'],
-            'expiry_time' => ['required', 'date'], // تم تخفيف الشرط للاستقرار
+            'expiry_time' => ['required', 'date', 'after:now'],
             'address' => ['required', 'string', 'max:500'],
             'latitude' => ['nullable', 'numeric'],
             'longitude' => ['nullable', 'numeric'],
@@ -416,6 +415,16 @@ class ListingController extends Controller
      */
     public function analyzeImage(Request $request, AIService $aiService)
     {
+        $user = Auth::user();
+
+        // حماية برمجية: نفس شرط إضافة الإعلان — فقط المتبرع النشط والموثق يمكنه استهلاك خدمة التحليل البصري
+        if ($user->role !== 'donor' || $user->status !== 'active') {
+            return response()->json([
+                'success' => false,
+                'message' => 'عذراً، يجب أن يكون حسابك نشطاً وبصلاحية متبرع لاستخدام ميزة التحليل الذكي للصور.'
+            ], 403);
+        }
+
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:3072'],
         ]);
@@ -581,7 +590,18 @@ class ListingController extends Controller
             return redirect()->back()->with('error', 'لا يمكن تقييم معاملة لم تكتمل بعد.');
         }
 
+        // حماية برمجية: فقط أطراف هذه المعاملة الثلاثة (المتبرع/الجمعية/المندوب) يحق لهم التقييم
+        $participantIds = [$listing->user_id, $listing->receiver_id, $listing->driver_id];
+        if (!in_array($user->id, $participantIds)) {
+            return redirect()->back()->with('error', 'غير مصرح لك بتقييم معاملة لم تكن طرفاً فيها.');
+        }
+
         foreach ($request->ratings as $rData) {
+            // حماية برمجية إضافية: يجب أن يكون المُقيَّم أيضاً طرفاً فعلياً في نفس المعاملة، ولا يقيّم المستخدم نفسه
+            if (!in_array($rData['ratee_id'], $participantIds) || (int) $rData['ratee_id'] === $user->id) {
+                continue;
+            }
+
             \App\Models\Rating::updateOrCreate(
                 [
                     'listing_id' => $listing->id,

@@ -123,7 +123,7 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        if ($user->profile->avatar) {
+        if ($user->profile?->avatar) {
             Storage::disk('public')->delete($user->profile->avatar);
         }
 

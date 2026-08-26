@@ -41,6 +41,12 @@ class JoudAlertMail extends Mailable
      */
     public function content(): Content
     {
+        // تنقية أي HTML من العناوين والنصوص قبل الدمج المباشر، لأن هذه القيم قد تأتي من مدخلات مستخدمين
+        // (مثل اسم المنشأة أو عنوان الإعلان) ولا يجب الوثوق بها كـ HTML خام داخل قالب البريد
+        $safeTitle = e($this->title);
+        $safeBody = nl2br(e($this->bodyMessage));
+        $safeActionUrl = $this->actionUrl !== '' ? e($this->actionUrl) : '';
+
         return new Content(
             htmlString: "
             <div dir='rtl' style='font-family: Arial, sans-serif; background-color: #f8fafc; padding: 20px; text-align: right;'>
@@ -52,11 +58,11 @@ class JoudAlertMail extends Mailable
                     </div>
                     <!-- محتوى الرسالة -->
                     <div style='padding: 30px; color: #334155; line-height: 1.8;'>
-                        <h3 style='color: #0f172a; margin-top: 0;'>{$this->title}</h3>
-                        <p style='font-size: 14px; text-align: justify;'>{$this->bodyMessage}</p>
-                        " . (!empty($this->actionUrl) ? "
+                        <h3 style='color: #0f172a; margin-top: 0;'>{$safeTitle}</h3>
+                        <p style='font-size: 14px; text-align: justify;'>{$safeBody}</p>
+                        " . (!empty($safeActionUrl) ? "
                         <div style='text-align: center; margin-top: 30px;'>
-                            <a href='{$this->actionUrl}' style='display: inline-block; padding: 12px 24px; background-color: #10b981; color: #ffffff; text-decoration: none; font-weight: bold; border-radius: 8px; font-size: 13px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);'>الدخول للوحة التحكم والمتابعة</a>
+                            <a href='{$safeActionUrl}' style='display: inline-block; padding: 12px 24px; background-color: #10b981; color: #ffffff; text-decoration: none; font-weight: bold; border-radius: 8px; font-size: 13px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);'>الدخول للوحة التحكم والمتابعة</a>
                         </div>
                         " : "") . "
                     </div>
