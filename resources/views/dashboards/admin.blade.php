@@ -94,53 +94,40 @@
                 <p class="text-sm text-gray-500">لا توجد طلبات توثيق معلقة حالياً. جميع الحسابات نشطة ومفعلة.</p>
             </div>
         @else
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-cream-200 text-right">
-                    <thead class="bg-cream-100/50">
-                        <tr>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الاسم المسؤول</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الجهة / المؤسسة</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">نوع الحساب</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">بيانات التراخيص والتواصل</th>
-                            <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الإجراءات والتوثيق</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-cream-200">
-                        @foreach($pendingUsers as $pUser)
-                            <tr class="hover:bg-cream-100/30 transition-colors">
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm font-bold text-charcoal">{{ $pUser->name }}</div>
-                                    <div class="text-xs text-charcoal-soft mt-0.5">{{ $pUser->email }}</div>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-charcoal">
-                                    {{ $pUser->profile?->organization_name ?? 'غير محدد' }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold">
-                                    @if($pUser->role === 'donor') <span class="text-terracotta-700 bg-terracotta-50 px-2.5 py-1 rounded-lg">جهة متبرعة</span>
-                                    @elseif($pUser->role === 'receiver') <span class="text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">جمعية مستلمة</span>
-                                    @elseif($pUser->role === 'driver') <span class="text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">مندوب توصيل</span> <!-- أضفنا شارة المندوب هنا -->
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs text-charcoal-muted space-y-1 font-semibold">
-                                    <p>📞 الهاتف: {{ $pUser->profile?->phone ?? 'لا يوجد' }}</p>
-                                    @if($pUser->role === 'receiver')
-                                        <p class="text-indigo-600">📄 رخصة الجمعية: {{ $pUser->profile?->license_number ?? 'غير متوفر' }}</p>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold flex items-center space-x-3 space-x-reverse mt-2">
-                                    <form method="POST" action="{{ route('admin.users.approve', $pUser->id) }}">
-                                        @csrf
-                                        <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-700 rounded-lg transition-colors">✓ موافقة وتفعيل</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('admin.users.reject', $pUser->id) }}">
-                                        @csrf
-                                        <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg transition-colors">✕ تعليق</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                @foreach($pendingUsers as $pUser)
+                    <div class="rounded-2xl border border-cream-200 bg-cream-100/40 p-5 flex flex-col gap-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-bold text-charcoal">{{ $pUser->name }}</h4>
+                                <p class="text-xs text-charcoal-soft mt-0.5">{{ $pUser->email }}</p>
+                            </div>
+                            @if($pUser->role === 'donor') <span class="shrink-0 text-[10px] font-bold text-terracotta-700 bg-terracotta-50 px-2.5 py-1 rounded-lg">جهة متبرعة</span>
+                            @elseif($pUser->role === 'receiver') <span class="shrink-0 text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">جمعية مستلمة</span>
+                            @elseif($pUser->role === 'driver') <span class="shrink-0 text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">مندوب توصيل</span>
+                            @endif
+                        </div>
+
+                        <div class="text-[11px] text-charcoal-muted space-y-1.5 pt-1 border-t border-cream-200">
+                            <p>🏢 الجهة: <span class="font-semibold text-charcoal">{{ $pUser->profile?->organization_name ?? 'غير محدد' }}</span></p>
+                            <p>📞 الهاتف: <span class="font-semibold text-charcoal">{{ $pUser->profile?->phone ?? 'لا يوجد' }}</span></p>
+                            @if($pUser->role === 'receiver')
+                                <p class="text-indigo-600">📄 رخصة الجمعية: {{ $pUser->profile?->license_number ?? 'غير متوفر' }}</p>
+                            @endif
+                        </div>
+
+                        <div class="flex items-center gap-3 pt-3 border-t border-cream-200 mt-auto">
+                            <form method="POST" action="{{ route('admin.users.approve', $pUser->id) }}">
+                                @csrf
+                                <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-700 rounded-lg transition-colors">✓ موافقة وتفعيل</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.users.reject', $pUser->id) }}">
+                                @csrf
+                                <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg transition-colors">✕ تعليق</button>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         @endif
     </div>
@@ -172,66 +159,52 @@
                 ->get();
         @endphp
 
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-cream-200 text-right">
-                <thead class="bg-cream-100/50">
-                    <tr>
-                        <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الاسم والبريد</th>
-                        <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">اسم الجهة</th>
-                        <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">نوع الحساب</th>
-                        <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">الحالة الحالية</th>
-                        <th class="px-6 py-4 text-xs font-bold text-charcoal-muted">مغير الحالة الفوري (SaaS Custom)</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-cream-200">
-                    @foreach($allUsers as $u)
-                        <!-- نفلتر الأسطر برمجياً عبر Alpine.js بناءً على التبويب المختار بسلاسة فائقة -->
-                        <tr x-show="activeTab === 'all' || 
-                                   (activeTab === 'donors' && '{{ $u->role }}' === 'donor') || 
-                                   (activeTab === 'receivers' && '{{ $u->role }}' === 'receiver') || 
-                                   (activeTab === 'drivers' && '{{ $u->role }}' === 'driver')" 
-                            x-transition
-                            class="hover:bg-cream-100/30 transition-colors"
-                        >
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-bold text-charcoal">{{ $u->name }}</div>
-                                <div class="text-xs text-charcoal-soft mt-0.5">{{ $u->email }}</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-charcoal-muted">
-                                {{ $u->profile?->organization_name ?? 'غير محدد (حساب أفراد)' }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-xs font-bold">
-                                @if($u->role === 'donor') <span class="text-terracotta-700 bg-terracotta-50 px-2.5 py-1 rounded-lg">جهة متبرعة</span>
-                                @elseif($u->role === 'receiver') <span class="text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">جمعية مستلمة</span>
-                                @elseif($u->role === 'driver') <span class="text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">مندوب توصيل</span>
-                                @endif
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                @if($u->status === 'active')
-                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-green-50 text-green-700 border border-green-200">نشط وموثق</span>
-                                @elseif($u->status === 'pending_verification')
-                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200">بانتظار التفعيل</span>
-                                @elseif($u->status === 'suspended')
-                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-50 text-red-700 border border-red-200">موقوف معلق</span>
-                                @endif
-                            </td>
-                            
-                            <!-- عمود مغير الحالة اللحظي التفاعلي والمثالي للتسويق والمنافسة -->
-                            <td class="px-6 py-4 whitespace-nowrap text-xs">
-                                <form method="POST" action="{{ route('admin.users.update-status', $u->id) }}" class="flex items-center">
-                                    @csrf
-                                    <!-- بمجرد تغيير الخيار، يتم إرسال النموذج تلقائياً وحفظ الحالة في قاعدة البيانات فورياً! -->
-                                    <select name="status" onchange="this.form.submit()" class="text-xs font-bold border-cream-300 rounded-xl focus:ring-terracotta-500 focus:border-terracotta-500 py-1.5 px-3 bg-cream-100 cursor-pointer">
-                                        <option value="active" {{ $u->status === 'active' ? 'selected' : '' }}>تفعيل وتوثيق (Active)</option>
-                                        <option value="pending_verification" {{ $u->status === 'pending_verification' ? 'selected' : '' }}>تعليق بانتظار المراجعة (Pending)</option>
-                                        <option value="suspended" {{ $u->status === 'suspended' ? 'selected' : '' }}>إيقاف وتجميد الحساب (Suspended)</option>
-                                    </select>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            @foreach($allUsers as $u)
+                <!-- نفلتر الكروت برمجياً عبر Alpine.js بناءً على التبويب المختار بسلاسة فائقة -->
+                <div x-show="activeTab === 'all' ||
+                           (activeTab === 'donors' && '{{ $u->role }}' === 'donor') ||
+                           (activeTab === 'receivers' && '{{ $u->role }}' === 'receiver') ||
+                           (activeTab === 'drivers' && '{{ $u->role }}' === 'driver')"
+                    x-transition
+                    class="rounded-2xl border border-cream-200 bg-cream-100/40 p-5 flex flex-col gap-4"
+                >
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-charcoal">{{ $u->name }}</h4>
+                            <p class="text-xs text-charcoal-soft mt-0.5">{{ $u->email }}</p>
+                        </div>
+                        @if($u->role === 'donor') <span class="shrink-0 text-[10px] font-bold text-terracotta-700 bg-terracotta-50 px-2.5 py-1 rounded-lg">جهة متبرعة</span>
+                        @elseif($u->role === 'receiver') <span class="shrink-0 text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">جمعية مستلمة</span>
+                        @elseif($u->role === 'driver') <span class="shrink-0 text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">مندوب توصيل</span>
+                        @endif
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] pt-1 border-t border-cream-200">
+                        <span class="font-semibold text-charcoal-muted">{{ $u->profile?->organization_name ?? 'غير محدد (حساب أفراد)' }}</span>
+                        @if($u->status === 'active')
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-green-50 text-green-700 border border-green-200">نشط وموثق</span>
+                        @elseif($u->status === 'pending_verification')
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200">بانتظار التفعيل</span>
+                        @elseif($u->status === 'suspended')
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-50 text-red-700 border border-red-200">موقوف معلق</span>
+                        @endif
+                    </div>
+
+                    <!-- مغير الحالة اللحظي التفاعلي -->
+                    <div class="pt-3 border-t border-cream-200 mt-auto">
+                        <form method="POST" action="{{ route('admin.users.update-status', $u->id) }}">
+                            @csrf
+                            <!-- بمجرد تغيير الخيار، يتم إرسال النموذج تلقائياً وحفظ الحالة في قاعدة البيانات فورياً! -->
+                            <select name="status" onchange="this.form.submit()" class="w-full text-xs font-bold border-cream-300 rounded-xl focus:ring-terracotta-500 focus:border-terracotta-500 py-1.5 px-3 bg-white cursor-pointer">
+                                <option value="active" {{ $u->status === 'active' ? 'selected' : '' }}>تفعيل وتوثيق (Active)</option>
+                                <option value="pending_verification" {{ $u->status === 'pending_verification' ? 'selected' : '' }}>تعليق بانتظار المراجعة (Pending)</option>
+                                <option value="suspended" {{ $u->status === 'suspended' ? 'selected' : '' }}>إيقاف وتجميد الحساب (Suspended)</option>
+                            </select>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
 

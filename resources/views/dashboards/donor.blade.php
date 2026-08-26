@@ -216,93 +216,69 @@
                 <p class="mt-1 text-sm text-gray-500">ابدأ بمشاركة الفائض للمساهمة في حفظ النعمة ومساعدة المحتاجين.</p>
             </div>
         @else
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-cream-200 text-right">
-                    <thead class="bg-cream-100/50 rounded-xl">
-                        <tr>
-                            <th scope="col" class="px-6 py-4 text-xs font-bold text-charcoal-muted uppercase tracking-wider">عنوان الإعلان</th>
-                            <th scope="col" class="px-6 py-4 text-xs font-bold text-charcoal-muted uppercase tracking-wider">الكمية</th>
-                            <th scope="col" class="px-6 py-4 text-xs font-bold text-charcoal-muted uppercase tracking-wider">التصنيف</th>
-                            <th scope="col" class="px-6 py-4 text-xs font-bold text-charcoal-muted uppercase tracking-wider">صالح لغاية</th>
-                            <th scope="col" class="px-6 py-4 text-xs font-bold text-charcoal-muted uppercase tracking-wider">الحالة</th>
-                            <th scope="col" class="px-6 py-4 text-xs font-bold text-charcoal-muted uppercase tracking-wider">تاريخ النشر</th>
-                            <th scope="col" class="px-6 py-4 text-xs font-bold text-charcoal-muted uppercase tracking-wider">الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-cream-200">
-                        @foreach(Auth::user()->listings as $listing)
-                            <tr class="hover:bg-cream-100/30 transition-colors">
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm font-bold text-charcoal">{{ $listing->title }}</div>
-                                    <div class="text-xs text-charcoal-soft truncate max-w-xs mt-0.5">{{ $listing->description ?? 'بدون وصف إضافي' }}</div>
-                                    
-                                    @if($listing->driver_id)
-                                        <div class="text-[11px] text-indigo-600 font-semibold mt-1.5 flex items-center">
-                                            <!-- ربط اسم المندوب ببروفايله المفتوح وسمعته -->
-                                            🚚 المندوب: 
-                                            <a href="{{ route('profile.public', $listing->driver_id) }}" class="underline font-bold hover:text-indigo-800 transition-colors">
-                                                {{ $listing->driver?->name }} (هاتف: {{ $listing->driver?->profile?->phone ?? 'غير متوفر' }})
-                                            </a>
-                                        </div>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-charcoal-muted font-medium">
-                                    {{ $listing->quantity }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold">
-                                    @if($listing->category === 'cooked') <span class="text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg">مطبوخ</span>
-                                    @elseif($listing->category === 'dry') <span class="text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">جاف ومعلب</span>
-                                    @elseif($listing->category === 'fresh') <span class="text-terracotta-500 bg-terracotta-50 px-2.5 py-1 rounded-lg">طازج</span>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-charcoal-muted font-medium">
-                                    {{ $listing->expiry_time->format('Y-m-d H:i') }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    @if($listing->status === 'available')
-                                        <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-green-50 text-green-700 border border-green-200">متاح للاستلام</span>
-                                    @elseif($listing->status === 'reserved')
-                                        <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200">محجوز حالياً</span>
-                                    @elseif($listing->status === 'picked_up')
-                                        <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">جاري التوصيل</span>
-                                    @elseif($listing->status === 'completed')
-                                        <span class="px-2.5 py-1 inline-flex text-[10px] leading-5 font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">تم التوصيل</span>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs text-charcoal-soft font-medium">
-                                    {{ $listing->created_at->diffForHumans() }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-xs font-bold flex items-center space-x-3 space-x-reverse h-full mt-2.5">
-                                    @if($listing->status === 'available')
-                                        <a href="{{ route('listings.edit', $listing->id) }}" class="text-indigo-600 hover:text-indigo-900 transition-colors">تعديل</a>
-                                        <form method="POST" action="{{ route('listings.destroy', $listing->id) }}" onsubmit="return confirm('هل أنت متأكد من حذف هذا الإعلان نهائياً؟');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-rose-600 hover:text-rose-900 transition-colors">حذف</button>
-                                        </form>
-                                    @elseif(in_array($listing->status, ['reserved', 'picked_up']))
-                                        <form method="POST" action="{{ route('listings.cancel', $listing->id) }}" onsubmit="return confirm('هل تريد التراجع عن منح هذه الشحنة للجمعية الحالية وإعادتها متاحة للجميع؟');">
-                                            @csrf
-                                            <button type="submit" class="text-amber-600 hover:text-amber-900 transition-colors">تراجع وإلغاء</button>
-                                        </form>
-                                    @elseif($listing->status === 'completed')
-                                        <a href="{{ route('listings.receipt', $listing->id) }}" target="_blank" class="text-terracotta-500 hover:text-terracotta-800 transition-colors">
-                                            📋 تحميل الإيصال
-                                        </a>
-                                        <!-- زر التقييم المأمن لتقييم المندوب -->
-                                        @if($listing->driver_id)
-                                            <button type="button" @click="activeListingId = {{ $listing->id }}; rateeDriverId = {{ $listing->driver_id }}; driverName = '{{ $listing->driver?->name }}'; openRateModal = true" class="text-amber-500 hover:text-amber-700 font-bold focus:outline-none">
-                                                ⭐ تقييم المندوب
-                                            </button>
-                                        @endif
-                                    @else
-                                        <span class="text-cream-300">-</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                @foreach(Auth::user()->listings as $listing)
+                    <div class="rounded-2xl border border-cream-200 bg-cream-100/40 p-5 flex flex-col gap-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-bold text-charcoal leading-snug">{{ $listing->title }}</h4>
+                                <p class="text-xs text-charcoal-soft mt-1 line-clamp-2">{{ $listing->description ?? 'بدون وصف إضافي' }}</p>
+                            </div>
+                            @if($listing->status === 'available')
+                                <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-green-50 text-green-700 border border-green-200">متاح</span>
+                            @elseif($listing->status === 'reserved')
+                                <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200">محجوز</span>
+                            @elseif($listing->status === 'picked_up')
+                                <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">قيد التوصيل</span>
+                            @elseif($listing->status === 'completed')
+                                <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">مكتمل</span>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                            @if($listing->category === 'cooked') <span class="text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg">🍲 مطبوخ</span>
+                            @elseif($listing->category === 'dry') <span class="text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">📦 جاف ومعلب</span>
+                            @elseif($listing->category === 'fresh') <span class="text-terracotta-500 bg-terracotta-50 px-2.5 py-1 rounded-lg">🥗 طازج</span>
+                            @endif
+                            <span class="text-charcoal-muted bg-white border border-cream-300 px-2.5 py-1 rounded-lg">⚖️ {{ $listing->quantity }}</span>
+                        </div>
+
+                        <div class="text-[11px] text-charcoal-muted space-y-1.5 pt-1 border-t border-cream-200">
+                            <p>🕒 صالح لغاية: <span class="font-semibold text-charcoal">{{ $listing->expiry_time->format('Y-m-d H:i') }}</span></p>
+                            <p>📅 نُشر: <span class="font-semibold text-charcoal">{{ $listing->created_at->diffForHumans() }}</span></p>
+                            @if($listing->driver_id)
+                                <p class="text-indigo-600">
+                                    🚚 المندوب:
+                                    <a href="{{ route('profile.public', $listing->driver_id) }}" class="underline font-bold hover:text-indigo-800 transition-colors">{{ $listing->driver?->name }}</a>
+                                    ({{ $listing->driver?->profile?->phone ?? 'هاتف غير متوفر' }})
+                                </p>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold pt-3 border-t border-cream-200 mt-auto">
+                            @if($listing->status === 'available')
+                                <a href="{{ route('listings.edit', $listing->id) }}" class="text-indigo-600 hover:text-indigo-900 transition-colors">✏️ تعديل</a>
+                                <form method="POST" action="{{ route('listings.destroy', $listing->id) }}" onsubmit="return confirm('هل أنت متأكد من حذف هذا الإعلان نهائياً؟');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-rose-600 hover:text-rose-900 transition-colors">🗑️ حذف</button>
+                                </form>
+                            @elseif(in_array($listing->status, ['reserved', 'picked_up']))
+                                <form method="POST" action="{{ route('listings.cancel', $listing->id) }}" onsubmit="return confirm('هل تريد التراجع عن منح هذه الشحنة للجمعية الحالية وإعادتها متاحة للجميع؟');">
+                                    @csrf
+                                    <button type="submit" class="text-amber-600 hover:text-amber-900 transition-colors">↩️ تراجع وإلغاء</button>
+                                </form>
+                            @elseif($listing->status === 'completed')
+                                <a href="{{ route('listings.receipt', $listing->id) }}" target="_blank" class="text-terracotta-500 hover:text-terracotta-800 transition-colors">📋 تحميل الإيصال</a>
+                                @if($listing->driver_id)
+                                    <button type="button" @click="activeListingId = {{ $listing->id }}; rateeDriverId = {{ $listing->driver_id }}; driverName = '{{ $listing->driver?->name }}'; openRateModal = true" class="text-amber-500 hover:text-amber-700 font-bold focus:outline-none">⭐ تقييم المندوب</button>
+                                @endif
+                            @else
+                                <span class="text-cream-300">لا توجد إجراءات متاحة</span>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
             </div>
         @endif
     </div>
