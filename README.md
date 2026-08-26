@@ -1,59 +1,210 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# جود — سلسلة حفظ النعمة
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+منصة لوجستية تربط بين **الفنادق والمطاعم** (فائض الطعام الصالح للاستهلاك) و**الجمعيات الخيرية** (المستفيدون) و**مناديب التوصيل**، بإشراف **إدارة النظام** التي توثّق الحسابات وتراقب المنصة. الهدف تقليل هدر الطعام وتوصيله بأمان وشفافية لمن يحتاجه، مع توثيق كامل لكل عملية تسليم (كود تحقق، إيصال رسمي، تقييمات).
 
-## About Laravel
+مبنية بـ **Laravel 12** وواجهة عربية بالكامل (RTL)، بهوية بصرية باسم **"المائدة"** (كريمي، فحمي، تراكوتا، عسلي).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. فكرة النظام ودورة حياة الإعلان
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+كل عملية تبرع تمر بحالات (`status`) واضحة على جدول `listings`:
 
-## Learning Laravel
+```
+available  →  reserved  →  picked_up  →  completed
+    ↓
+ expired (تلقائياً عند تجاوز وقت الصلاحية دون حجز)
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+1. **متبرع نشط** (فندق/مطعم) ينشر إعلان فائض طعام (العنوان، الكمية، الفئة، وقت انتهاء الصلاحية، الموقع الجغرافي، صورة اختيارية).
+2. **جمعية خيرية نشطة** تحجز الإعلان → يُولّد **كود تحقق (verification code)** ويُخطر جميع المناديب النشطين فورياً (بريد + SMS + واتساب).
+3. **مندوب توصيل** يقبل المهمة، يستلم الشحنة من المتبرع (`picked_up`)، ثم يوصّلها للجمعية.
+4. عند التسليم يُدخل المندوب **كود التحقق** الذي تملكه الجمعية فقط — تطابق الكود يُكمل الطلب (`completed`) ويُصدر **إيصال استلام رسمي** لكل من المتبرع والجمعية.
+5. أي طرف مرتبط بالطلب (المتبرع أو الجمعية) يقدر **يلغي الحجز** طالما الحالة `reserved` أو `picked_up`، فتعود الوجبة متاحة للجمعيات الأخرى ويُخطر المندوب المكلّف فوراً بالإلغاء.
+6. مهمة مجدولة (`routes/console.php`, تعمل كل دقيقة) تحوّل أي إعلان `available` تجاوز وقت انتهاء صلاحيته دون حجز إلى `expired` تلقائياً، حفاظاً على سلامة الغذاء.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 2. الأدوار الأربعة
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| الدور | القيمة (`role`) | كيف يُنشأ الحساب | الحالة الابتدائية (`status`) |
+|---|---|---|---|
+| متبرع (فندق/مطعم) | `donor` | تسجيل عام من الموقع | `pending_verification` (بانتظار توثيق الأدمن) |
+| جمعية خيرية | `receiver` | تسجيل عام من الموقع | `pending_verification` (بانتظار توثيق الأدمن) |
+| مندوب توصيل | `driver` | تسجيل عام من الموقع | `active` (يُفعّل فوراً دون انتظار) |
+| مدير النظام | `admin` | **فقط** عبر أمر الطرفية `php artisan app:create-admin` — لا يوجد نموذج تسجيل عام لهذا الدور | `active` |
 
-### Premium Partners
+حالات الحساب (`status`): `pending_verification` (بانتظار الموافقة) / `active` (نشط ومصرح له بالعمل) / `suspended` (موقوف من الأدمن).
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### لوحة تحكم الأدمن
+- استعراض كل الحسابات المعلّقة والموافقة الفورية عليها أو رفضها (تعليقها).
+- تغيير حالة أي مستخدم يدوياً في أي وقت (نشط / معلّق / بانتظار توثيق).
+- استعراض سجل الأعضاء الكامل مع فلترة حسب الدور.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 3. الميزات الرئيسية
 
-## Code of Conduct
+**للمتبرع (donor):**
+- نشر إعلانات فائض طعام فردية، مع تحديد GPS تلقائي من ملفه الشخصي أو يدوياً.
+- تحليل صورة الطعام بالذكاء الاصطناعي (`AIService::analyzeFoodImage`) للتأكد أنها صورة طعام فعلاً قبل النشر.
+- توليد وصف وتحذيرات مسببات الحساسية تلقائياً بالذكاء الاصطناعي إذا تُرك الوصف فارغاً.
+- تقرير الأثر البيئي (Green Report) بالذكاء الاصطناعي يلخّص الأثر الإيجابي لتبرعاته (قابل للطباعة).
+- **API للمطورين**: توليد رمز وصول (Sanctum token) بصلاحية محددة (`listings:create`) ومدة سنة، لربط نظام الكاشير (POS) في الفندق بنشر التبرعات تلقائياً دون تدخل بشري (`POST /api/v1/listings`).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**للجمعية الخيرية (receiver):**
+- تصفّح الإعلانات المتاحة وحجزها.
+- إلغاء الحجز عند الحاجة.
+- عرض وتحميل إيصالات الاستلام الرسمية للطلبات المكتملة.
 
-## Security Vulnerabilities
+**للمندوب (driver):**
+- قبول مهام التوصيل المتاحة، تأكيد الاستلام، ثم التسليم بإدخال كود التحقق.
+- سجل كامل للتوصيلات المكتملة.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**مشترك بين الأدوار:**
+- **لوحة تحكم** بإحصائيات حقيقية وديناميكية (عدد الوجبات المكتملة، معدل التلبية، رسم بياني أسبوعي).
+- **دردشة خاصة** بين الأطراف المرتبطة بنفس الطلب + رسائل مرتبطة بكل إعلان.
+- **نظام إشعارات لحظي** (جرس إشعارات + بريد + SMS + واتساب حسب نوع الحدث).
+- **نظام تقييمات** بين المتبرع والجمعية والمندوب بعد اكتمال كل عملية.
+- **لوحة الصدارة (Leaderboard)** للمتبرعين الأكثر عطاءً.
+- **صفحة مساعدة (`/help`)** بمحتوى مختلف حسب دور المستخدم الحالي.
+- **صفحة تعريفية عامة للزوار** (`/`) بإحصائيات حقيقية من قاعدة البيانات قبل تسجيل الدخول.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 4. التقنيات المستخدمة (Stack)
+
+| الطبقة | التقنية |
+|---|---|
+| Backend | PHP 8.2+, Laravel 12 |
+| المصادقة | Laravel Breeze (الجلسات) + Laravel Sanctum (توكنات API للمطورين) |
+| قاعدة البيانات | SQLite افتراضياً للتطوير (قابلة للتبديل لـ MySQL/PostgreSQL بتغيير `.env`) |
+| الواجهة | Blade + Alpine.js + Tailwind CSS v3 |
+| البناء | Vite |
+| الذكاء الاصطناعي | OpenAI API (اختياري — انظر وضع المحاكاة أدناه) |
+| الإشعارات | Laravel Notifications + Mail، Twilio (SMS)، UltraMsg (واتساب) — كلها اختيارية |
+| الاختبارات | PHPUnit (Feature tests) |
+
+---
+
+## 5. وضع المحاكاة (Simulation Mode) للتكاملات الخارجية
+
+المشروع **يعمل بالكامل بدون أي مفتاح API مدفوع**. أي من هذه المتغيرات في `.env` إذا تُركت فارغة، تعمل الخدمة المرتبطة بها في وضع محاكاة آمن (بيانات ثابتة معقولة بدل استدعاء حقيقي، بدون أي كسر أو خطأ):
+
+- `OPENAI_API_KEY` — بدونه: أوصاف وتحاليل الصور والتقارير البيئية تُنشأ بمحتوى افتراضي جاهز بدل استدعاء OpenAI.
+- `TWILIO_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_NUMBER` — بدونها: رسائل SMS تُسجَّل في اللوق بدل إرسالها فعلياً.
+- `ULTRAMSG_INSTANCE_ID` / `ULTRAMSG_TOKEN` — بدونها: رسائل واتساب تُسجَّل في اللوق بدل إرسالها فعلياً.
+
+هذا يسمح بتشغيل واختبار النظام بالكامل محلياً فوراً دون أي اشتراك خارجي، ثم تفعيل الخدمات الحقيقية لاحقاً بإضافة المفاتيح فقط عند النشر الفعلي.
+
+---
+
+## 6. التثبيت والتشغيل محلياً
+
+**المتطلبات:** PHP 8.2+, Composer, Node.js + npm.
+
+```bash
+# 1. تثبيت اعتماديات PHP
+composer install
+
+# 2. نسخ ملف البيئة وتوليد مفتاح التشفير
+cp .env.example .env
+php artisan key:generate
+
+# 3. تجهيز قاعدة البيانات (SQLite افتراضياً)
+touch database/database.sqlite
+php artisan migrate
+
+# 4. تثبيت اعتماديات الواجهة الأمامية وبناء الأصول
+npm install
+npm run build   # أو: npm run dev لوضع التطوير مع إعادة التحميل التلقائي
+
+# 5. تشغيل الخادم المحلي
+php artisan serve
+```
+
+الموقع سيعمل على `http://127.0.0.1:8000`.
+
+### إنشاء حساب مدير النظام (أدمن)
+
+لا يوجد نموذج تسجيل عام لدور الأدمن (لأسباب أمنية). يُنشأ فقط من الطرفية:
+
+```bash
+php artisan app:create-admin
+```
+
+سيُطلب منك الاسم، البريد الإلكتروني، وكلمة المرور تفاعلياً.
+
+### تشغيل المهمة المجدولة (انتهاء صلاحية الإعلانات تلقائياً)
+
+في بيئة الإنتاج، يجب تشغيل جدولة Laravel (عبر Cron الخاص بالخادم):
+
+```bash
+* * * * * php /path-to-project/artisan schedule:run >> /dev/null 2>&1
+```
+
+---
+
+## 7. تشغيل الاختبارات
+
+يحتوي المشروع على مجموعة اختبارات Feature تغطي المنطق الجوهري للمنصة: دورة حياة الإعلان الكاملة (نشر → حجز → قبول → استلام → تسليم بكود التحقق)، صلاحيات كل عملية (من يقدر يعدّل/يحذف/يلغي/يشوف الإيصال ومتى عبر `ListingPolicy`)، موافقة الأدمن على الحسابات، والتسجيل.
+
+```bash
+php artisan test
+```
+
+---
+
+## 8. بنية المشروع (أهم المجلدات)
+
+```
+app/
+  Http/Controllers/
+    ListingController.php       # دورة حياة الإعلان الكاملة (نشر، حجز، توصيل، حذف...)
+    AdminController.php         # موافقة/رفض/تغيير حالة الحسابات
+    DashboardController.php     # إحصائيات لوحة التحكم الرئيسية
+    ProfileController.php       # الملف الشخصي وبياناته
+    PrivateChatController.php   # الدردشة الخاصة بين المستخدمين
+    Api/v1/ListingApiController.php  # API نشر التبرعات لأنظمة الكاشير (Sanctum)
+  Models/                       # User, Listing, ListingItem, Profile, Rating, Message, PrivateMessage
+  Policies/ListingPolicy.php    # صلاحيات تعديل/حذف/إلغاء/عرض إيصال كل إعلان
+  Services/
+    AIService.php               # تكامل OpenAI (أوصاف، تحليل صور، تقارير بيئية) + وضع المحاكاة
+    NotificationService.php     # SMS (Twilio) وواتساب (UltraMsg) + وضع المحاكاة
+  Notifications/                # إشعارات لحظية (مهمة توصيل جديدة، إلغاء حجز...)
+  Mail/JoudAlertMail.php        # قالب البريد الموحّد لكل تنبيهات النظام
+  Console/Commands/CreateAdminUser.php
+
+resources/views/
+  welcome.blade.php             # الصفحة التعريفية العامة للزوار
+  dashboards/                   # لوحة تحكم مخصصة لكل دور (donor/receiver/driver/admin)
+  listings/                     # إنشاء/تعديل/إيصال الإعلانات
+  layouts/app.blade.php         # القالب الرئيسي (سايدبار، إشعارات) للصفحات الداخلية
+  layouts/guest.blade.php       # قالب صفحات الدخول/التسجيل
+
+routes/
+  web.php     # كل المسارات الداخلية المحمية بـ auth
+  api.php     # API المطورين (Sanctum)
+  console.php # المهمة المجدولة لانتهاء صلاحية الإعلانات
+
+tests/Feature/  # اختبارات دورة حياة الإعلان، الصلاحيات، موافقة الأدمن، التسجيل
+```
+
+---
+
+## 9. الهوية البصرية
+
+**"المائدة" — دفء وكرم**: كريمي `#FBF6F0`، فحمي `#2A2118`، تراكوتا `#C4501F`، عسلي `#B8860B`. الخطوط: **Almarai** للعناوين، **Cairo** للنصوص (معرّفة في `tailwind.config.js`).
+
+---
+
+## 10. ملاحظات النشر (Production)
+
+قبل نشر المشروع فعلياً على الإنترنت، يلزم:
+
+- `.env` إنتاجي: `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` مُولّد خاص بالإنتاج.
+- قاعدة بيانات إنتاجية حقيقية (MySQL/PostgreSQL) بدل SQLite.
+- مزود بريد حقيقي (`MAIL_MAILER`) بدل وضع المحاكاة.
+- تفعيل مفاتيح OpenAI/Twilio/UltraMsg الحقيقية إن رغبتم بالخدمات الذكية والفعلية بدل وضع المحاكاة.
+- تشغيل `php artisan schedule:run` عبر Cron الخادم لضمان انتهاء صلاحية الإعلانات تلقائياً.
+- `php artisan config:cache` و`php artisan route:cache` لتحسين الأداء.
