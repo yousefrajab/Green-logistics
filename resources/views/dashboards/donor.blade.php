@@ -26,22 +26,6 @@
         </div>
     @endif
 
-    <!-- [تكامل تقرير الأثر البيئي والاستدامة بالذكاء الاصطناعي] -->
-    <div class="bg-gradient-to-r from-terracotta-900 via-charcoal to-black p-6 rounded-3xl border border-terracotta-800/40 shadow-xl text-white mb-8 flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0 relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
-        
-        <div class="space-y-1 relative z-10">
-            <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta-500/20 text-terracotta-300 border border-terracotta-500/30">مبادرة الفنادق الخضراء المستدامة</span>
-            <h3 class="text-lg font-bold text-white mt-2">تقرير الأثر المسؤول ومكافحة هدر الغذاء (AI Green Report)</h3>
-            <p class="text-xs text-charcoal-soft max-w-2xl">دع الذكاء الاصطناعي يحلل إحصائيات تبرعاتك الحقيقية ويصيغ لك تقرير المسؤولية المجتمعية (CSR) الخاص بمنشأتكم فوراً لعرضه ومشاركته أمام عملائكم وحساباتكم الاجتماعية بضغطة زر [4]!</p>
-        </div>
-        <div class="relative z-10 shrink-0">
-            <button type="button" @click="generateReport()" class="inline-flex items-center px-4.5 py-3 bg-terracotta-500 hover:bg-terracotta-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-terracotta-900/40 transition-all hover:scale-105">
-                🪄 توليد تقرير الاستدامة والـ CSR
-            </button>
-        </div>
-    </div>
-
     <!-- كروت الإحصائيات الحديثة بتأثيرات تمرير ناعمة وبوجود زر التقرير اللطيف المدمج -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- كرت إجمالي التبرعات -->
@@ -323,8 +307,24 @@
         @endif
     </div>
 
+    <!-- [تكامل تقرير الأثر البيئي والاستدامة بالذكاء الاصطناعي] -->
+    <div class="bg-gradient-to-r from-terracotta-900 via-charcoal to-black p-6 rounded-3xl border border-terracotta-800/40 shadow-xl text-white flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+
+        <div class="space-y-1 relative z-10">
+            <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-terracotta-500/20 text-terracotta-300 border border-terracotta-500/30">مبادرة الفنادق الخضراء المستدامة</span>
+            <h3 class="text-lg font-bold text-white mt-2">تقرير الأثر المسؤول ومكافحة هدر الغذاء (AI Green Report)</h3>
+            <p class="text-xs text-charcoal-soft max-w-2xl">دع الذكاء الاصطناعي يحلل إحصائيات تبرعاتك الحقيقية ويصيغ لك تقرير المسؤولية المجتمعية (CSR) الخاص بمنشأتكم فوراً لعرضه ومشاركته أمام عملائكم وحساباتكم الاجتماعية بضغطة زر [4]!</p>
+        </div>
+        <div class="relative z-10 shrink-0">
+            <button type="button" @click="generateReport()" class="inline-flex items-center px-4.5 py-3 bg-terracotta-500 hover:bg-terracotta-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-terracotta-900/40 transition-all hover:scale-105">
+                🪄 توليد تقرير الاستدامة والـ CSR
+            </button>
+        </div>
+    </div>
+
     <!-- بوابة المطورين والربط البرمجي للكاشير -->
-    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6 mt-6">
+    <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
         <h3 class="text-lg font-bold text-charcoal mb-2">🔑 بوابة المطورين ومفاتيح الربط الإلكتروني (API Portal)</h3>
         <p class="text-xs text-charcoal-soft mb-6">قم بتوليد رموز وصول آمنة (API Tokens) لربط نظام كاشير الفندق أو المطعم (POS System) بـ جود لنشر الفائض آلياً [1, 8].</p>
 
