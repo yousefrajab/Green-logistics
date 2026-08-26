@@ -16,12 +16,12 @@ class NotificationService
     public function __construct()
     {
         // جلب مفاتيح بوابات الإرسال من ملف الإعدادات
-        $this->twilioSid = config('services.twilio.sid', '');
-        $this->twilioToken = config('services.twilio.token', '');
-        $this->twilioFrom = config('services.twilio.from', '');
+        $this->twilioSid = config('services.twilio.sid') ?? '';
+        $this->twilioToken = config('services.twilio.token') ?? '';
+        $this->twilioFrom = config('services.twilio.from') ?? '';
 
-        $this->whatsAppInstance = config('services.ultramsg.instance', '');
-        $this->whatsAppToken = config('services.ultramsg.token', '');
+        $this->whatsAppInstance = config('services.ultramsg.instance') ?? '';
+        $this->whatsAppToken = config('services.ultramsg.token') ?? '';
     }
 
     /**

@@ -11,12 +11,12 @@
 
     <div class="py-12" dir="rtl" x-data="{ loadingAI: false }">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-100 p-8 relative">
+            <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-8 relative">
                 
                 <!-- أنيميشن معالجة الصورة الذكي -->
                 <div x-show="loadingAI" style="display: none;" class="absolute inset-0 bg-white/90 z-50 flex flex-col items-center justify-center space-y-4 rounded-2xl backdrop-blur-sm">
-                    <div class="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-                    <p class="text-sm font-bold text-slate-800 animate-pulse">🪄 جاري قراءة الصورة بالذكاء الاصطناعي وتحديث البيانات تلقائياً...</p>
+                    <div class="w-12 h-12 border-4 border-terracotta-500 border-t-transparent rounded-full animate-spin"></div>
+                    <p class="text-sm font-bold text-charcoal animate-pulse">🪄 جاري قراءة الصورة بالذكاء الاصطناعي وتحديث البيانات تلقائياً...</p>
                 </div>
 
                 <form method="POST" action="{{ route('listings.update', $listing->id) }}" enctype="multipart/form-data" class="space-y-6">
@@ -24,10 +24,10 @@
                     @method('PUT')
 
                     <!-- ميزة كاميرا الرفع وتعديل الصورة بصفحة التعديل المؤمنة الأبعاد تماماً -->
-                    <div class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 md:space-x-reverse pb-6 border-b border-slate-100">
+                    <div class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 md:space-x-reverse pb-6 border-b border-cream-200">
                         
                         <!-- [تأمين الأبعاد الثابتة يدوياً]: مربع ثابت 128px بكسل ومقاوم للتمدد تحت أي ظرف [10] -->
-                        <div style="width: 128px; height: 128px; min-width: 128px; min-height: 128px;" class="relative rounded-2xl overflow-hidden border-2 border-emerald-500/20 shadow-md flex items-center justify-center bg-slate-50 text-slate-400 shrink-0">
+                        <div style="width: 128px; height: 128px; min-width: 128px; min-height: 128px;" class="relative rounded-2xl overflow-hidden border-2 border-terracotta-500/20 shadow-md flex items-center justify-center bg-cream-100 text-charcoal-soft shrink-0">
                             @if($listing->image_path)
                                 <img id="image-preview" style="width: 100%; height: 100%; object-fit: cover;" src="{{ asset('storage/' . $listing->image_path) }}" alt="{{ $listing->title }}" data-original-src="{{ asset('storage/' . $listing->image_path) }}">
                             @else
@@ -37,16 +37,16 @@
                         </div>
 
                         <div class="space-y-3 text-right">
-                            <h3 class="text-sm font-bold text-slate-800">صورة الطعام الفائض</h3>
-                            <p class="text-[10px] text-slate-400 leading-normal">يمكنك تحديث صورة الطعام أو التقاط صورة جديدة من الكاميرا، واستخدام ميزة التحليل البصري الذكية لتعديل البيانات تلقائياً!</p>
+                            <h3 class="text-sm font-bold text-charcoal">صورة الطعام الفائض</h3>
+                            <p class="text-[10px] text-charcoal-soft leading-normal">يمكنك تحديث صورة الطعام أو التقاط صورة جديدة من الكاميرا، واستخدام ميزة التحليل البصري الذكية لتعديل البيانات تلقائياً!</p>
                             
                             <div class="flex items-center space-x-2 space-x-reverse">
-                                <label for="image" class="inline-flex items-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer transition-colors">
+                                <label for="image" class="inline-flex items-center px-4 py-2 bg-cream-200 hover:bg-slate-200 text-charcoal font-bold text-xs rounded-xl cursor-pointer transition-colors">
                                     📸 استبدال الصورة
                                 </label>
                                 <input type="file" id="image" name="image" class="hidden" accept="image/*" onchange="previewFoodImage(this)">
 
-                                <button type="button" id="analyze-btn" onclick="triggerAIVision()" disabled class="inline-flex items-center px-4 py-2 bg-emerald-100 text-emerald-700 font-bold text-xs rounded-xl opacity-50 cursor-not-allowed transition-all">
+                                <button type="button" id="analyze-btn" onclick="triggerAIVision()" disabled class="inline-flex items-center px-4 py-2 bg-terracotta-100 text-terracotta-700 font-bold text-xs rounded-xl opacity-50 cursor-not-allowed transition-all">
                                     🪄 تحليل الصورة بالذكاء الاصطناعي
                                 </button>
                             </div>
@@ -98,16 +98,16 @@
                         <!-- عنوان الاستلام -->
                         <div>
                             <x-input-label for="address" :value="__('العنوان الجغرافي المكتوب (يتعبأ تلقائياً من الخريطة)')" />
-                            <x-text-input id="address" class="block mt-1 w-full bg-slate-50 font-bold border border-slate-200" type="text" name="address" :value="old('address', $listing->address)" required />
+                            <x-text-input id="address" class="block mt-1 w-full bg-cream-100 font-bold border border-cream-300" type="text" name="address" :value="old('address', $listing->address)" required />
                             <x-input-error :messages="$errors->get('address')" class="mt-2" />
                         </div>
                     </div>
 
                     <!-- [تأمين ارتفاع الخريطة بـ 320px يدوياً لمنع الانهيار والتلاشي] [10] -->
-                    <div class="space-y-2 pt-4 border-t border-slate-100">
-                        <x-input-label :value="__('تعديل الموقع الجغرافي للوجبة (تحديد موقع الـ GPS الفعلي)')" class="font-bold text-slate-800" />
-                        <div id="picker-map" style="height: 320px; min-height: 320px; width: 100%;" class="rounded-2xl border border-slate-200 z-10 relative"></div>
-                        <p class="text-[10px] text-slate-400 font-semibold">
+                    <div class="space-y-2 pt-4 border-t border-cream-200">
+                        <x-input-label :value="__('تعديل الموقع الجغرافي للوجبة (تحديد موقع الـ GPS الفعلي)')" class="font-bold text-charcoal" />
+                        <div id="picker-map" style="height: 320px; min-height: 320px; width: 100%;" class="rounded-2xl border border-cream-300 z-10 relative"></div>
+                        <p class="text-[10px] text-charcoal-soft font-semibold">
                             💡 بإمكانك سحب العلامة الزرقاء أو الضغط على الخريطة لتعديل الإحداثيات الجغرافية، وسيتم كتابة اسم الشارع والمنطقة وتحديث الـ GPS تلقائياً [2].
                         </p>
                     </div>
@@ -121,7 +121,7 @@
                         <a href="{{ route('dashboard') }}" class="text-sm text-gray-600 hover:text-gray-900 focus:outline-none">
                             {{ __('إلغاء') }}
                         </a>
-                        <x-primary-button class="bg-indigo-600 hover:bg-indigo-700">
+                        <x-primary-button class="bg-terracotta-500 hover:bg-terracotta-600">
                             {{ __('تحديث الإعلان') }}
                         </x-primary-button>
                     </div>
@@ -147,7 +147,7 @@
                     var analyzeBtn = document.getElementById('analyze-btn');
                     analyzeBtn.disabled = false;
                     analyzeBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                    analyzeBtn.classList.add('bg-emerald-600', 'text-white', 'hover:bg-emerald-700', 'shadow-md');
+                    analyzeBtn.classList.add('bg-terracotta-500', 'text-white', 'hover:bg-terracotta-700', 'shadow-md');
                 }
                 reader.readAsDataURL(input.files[0]);
             }
@@ -208,7 +208,7 @@
                 var analyzeBtn = document.getElementById('analyze-btn');
                 analyzeBtn.disabled = true;
                 analyzeBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                analyzeBtn.classList.remove('bg-emerald-600', 'text-white', 'hover:bg-emerald-700', 'shadow-md');
+                analyzeBtn.classList.remove('bg-terracotta-500', 'text-white', 'hover:bg-terracotta-700', 'shadow-md');
 
                 alert(error.message);
             })

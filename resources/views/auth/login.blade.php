@@ -4,22 +4,22 @@
     <div class="mb-8">
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">مرحباً بك مجدداً</h2>
-                <p class="mt-2 text-sm leading-7 text-slate-500">سجل الدخول للوصول إلى لوحة التحكم الخاصة بك.</p>
+                <h2 class="text-3xl font-extrabold tracking-tight text-charcoal">مرحباً بك مجدداً</h2>
+                <p class="mt-2 text-sm leading-7 text-charcoal-muted">سجل الدخول للوصول إلى لوحة التحكم الخاصة بك.</p>
             </div>
 
             <!-- زر الإضاءة والتبديل بين الفاتح والداكن (الآن يعمل بالكامل بـ Alpine.js!) -->
             <button
                 type="button"
                 @click="darkMode = !darkMode"
-                class="h-11 w-11 flex items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                class="h-11 w-11 flex items-center justify-center rounded-full border border-cream-300 text-charcoal-muted transition hover:bg-cream-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-charcoal/80"
             >
                 <!-- أيقونة الشمس (تظهر فقط في الوضع الداكن للرجوع للفاتح) -->
                 <svg x-show="darkMode" class="h-5 w-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 7a5 5 0 100 10 5 5 0 000-10z" />
                 </svg>
                 <!-- أيقونة القمر (تظهر فقط في الوضع الفاتح للانتقال للداكن) -->
-                <svg x-show="!darkMode" class="h-5 w-5 text-slate-500 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg x-show="!darkMode" class="h-5 w-5 text-charcoal-muted animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                 </svg>
             </button>
@@ -38,12 +38,12 @@
 
             <!-- ================= ACCOUNT TYPE ================= -->
             <div>
-                <label class="mb-2 block text-sm font-semibold text-slate-700">نوع الحساب</label>
-                <div class="grid grid-cols-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <label class="mb-2 block text-sm font-semibold text-charcoal">نوع الحساب</label>
+                <div class="grid grid-cols-3 overflow-hidden rounded-xl border border-cream-300 bg-white">
                     
                     <!-- Admin (جهة مستلمة) -->
                     <button type="button" @click="activeRole = 'receiver'"
-                        :class="activeRole === 'receiver' ? 'bg-emerald-50 text-emerald-700 border-l border-emerald-500' : 'text-slate-500 hover:bg-slate-50 border-l border-slate-200'"
+                        :class="activeRole === 'receiver' ? 'bg-terracotta-50 text-terracotta-700 border-l border-terracotta-500' : 'text-charcoal-muted hover:bg-cream-100 border-l border-cream-300'"
                         class="flex min-h-[74px] flex-col items-center justify-center gap-1 transition"
                     >
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -54,7 +54,7 @@
 
                     <!-- Partner (جهة متبرعة) -->
                     <button type="button" @click="activeRole = 'donor'"
-                        :class="activeRole === 'donor' ? 'bg-emerald-50 text-emerald-700 border-l border-emerald-500' : 'text-slate-500 hover:bg-slate-50 border-l border-slate-200'"
+                        :class="activeRole === 'donor' ? 'bg-terracotta-50 text-terracotta-700 border-l border-terracotta-500' : 'text-charcoal-muted hover:bg-cream-100 border-l border-cream-300'"
                         class="flex min-h-[74px] flex-col items-center justify-center gap-1 transition"
                     >
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -65,7 +65,7 @@
 
                     <!-- Driver -->
                     <button type="button" @click="activeRole = 'driver'"
-                        :class="activeRole === 'driver' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-500 hover:bg-slate-50'"
+                        :class="activeRole === 'driver' ? 'bg-terracotta-50 text-terracotta-700' : 'text-charcoal-muted hover:bg-cream-100'"
                         class="flex min-h-[74px] flex-col items-center justify-center gap-1 transition"
                     >
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -80,12 +80,12 @@
             <div>
                 <x-input-label for="email" :value="__('البريد الإلكتروني')" class="mb-2 font-semibold" />
                 <div class="relative">
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-charcoal-soft">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 7l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
                     </div>
-                    <x-text-input id="email" class="input-modern block w-full rounded-xl border-slate-200 py-3.5 pr-12 pl-4 focus:border-emerald-500 focus:ring-emerald-500" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="name@company.com" />
+                    <x-text-input id="email" class="input-modern block w-full rounded-xl border-cream-300 py-3.5 pr-12 pl-4 focus:border-terracotta-500 focus:ring-terracotta-500" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="name@company.com" />
                 </div>
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
@@ -95,20 +95,20 @@
                 <div class="mb-2 flex items-center justify-between">
                     <x-input-label for="password" :value="__('كلمة المرور')" class="font-semibold" />
                     @if (Route::has('password.request'))
-                        <a class="text-xs font-semibold text-emerald-600 transition hover:text-emerald-800" href="{{ route('password.request') }}">نسيت كلمة المرور؟</a>
+                        <a class="text-xs font-semibold text-terracotta-600 transition hover:text-terracotta-800" href="{{ route('password.request') }}">نسيت كلمة المرور؟</a>
                     @endif
                 </div>
 
                 <div class="relative" x-data="{ show: false }">
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-charcoal-soft">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                     </div>
 
-                    <x-text-input id="password" ::type="show ? 'text' : 'password'" class="input-modern block w-full rounded-xl border-slate-200 py-3.5 pr-12 pl-12 focus:border-emerald-500 focus:ring-emerald-500" name="password" required autocomplete="current-password" placeholder="••••••••" />
+                    <x-text-input id="password" ::type="show ? 'text' : 'password'" class="input-modern block w-full rounded-xl border-cream-300 py-3.5 pr-12 pl-12 focus:border-terracotta-500 focus:ring-terracotta-500" name="password" required autocomplete="current-password" placeholder="••••••••" />
 
-                    <button type="button" @click="show = !show" class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400 hover:text-slate-600">
+                    <button type="button" @click="show = !show" class="absolute inset-y-0 left-0 flex items-center pl-4 text-charcoal-soft hover:text-charcoal-muted">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
                             <circle cx="12" cy="12" r="2.5"/>
@@ -121,14 +121,14 @@
             <!-- ================= REMEMBER ================= -->
             <div class="flex items-center justify-between">
                 <label for="remember_me" class="inline-flex cursor-pointer items-center">
-                    <input id="remember_me" type="checkbox" class="rounded border-slate-300 text-emerald-600 shadow-sm focus:ring-emerald-500" name="remember">
-                    <span class="mr-2 text-sm text-slate-500">تذكرني في المرة القادمة</span>
+                    <input id="remember_me" type="checkbox" class="rounded border-cream-300 text-terracotta-600 shadow-sm focus:ring-terracotta-500" name="remember">
+                    <span class="mr-2 text-sm text-charcoal-muted">تذكرني في المرة القادمة</span>
                 </label>
             </div>
 
             <!-- ================= LOGIN BUTTON ================= -->
             <div class="pt-1">
-                <x-primary-button class="flex w-full justify-center rounded-xl bg-emerald-600 py-3.5 text-base font-bold shadow-lg shadow-emerald-200 transition hover:bg-emerald-700 hover:shadow-emerald-300">
+                <x-primary-button class="flex w-full justify-center rounded-xl bg-terracotta-500 py-3.5 text-base font-bold shadow-lg shadow-terracotta-200 transition hover:bg-terracotta-600 hover:shadow-terracotta-200">
                     تسجيل الدخول
                     <svg class="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 12h14" />
@@ -139,30 +139,30 @@
             <!-- ================= SOCIAL LOGIN (الآن جاهزة ومربوطة بالروابط الرسمية) ================= -->
             <div class="relative py-3">
                 <div class="absolute inset-0 flex items-center">
-                    <div class="w-full border-t border-slate-100"></div>
+                    <div class="w-full border-t border-cream-200"></div>
                 </div>
                 <div class="relative flex justify-center">
-                    <span class="bg-white dark:bg-[#0b1523] transition-colors duration-300 px-4 text-xs text-slate-400">أو سجل الدخول باستخدام</span>
+                    <span class="bg-white dark:bg-[#0b1523] transition-colors duration-300 px-4 text-xs text-charcoal-soft">أو سجل الدخول باستخدام</span>
                 </div>
             </div>
 
             <!-- أزرار جوجل ومايكروسوفت التفاعلية للربط المستقبلي بـ Laravel Socialite -->
             <div class="grid grid-cols-2 gap-3">
-                <a href="/auth/google/redirect" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
+                <a href="/auth/google/redirect" class="flex items-center justify-center gap-2 rounded-xl border border-cream-300 py-3 text-sm font-semibold text-charcoal-muted transition hover:bg-cream-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-charcoal/80">
                     <span class="font-bold text-lg">G</span>
                     Google
                 </a>
 
-                <a href="/auth/microsoft/redirect" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
+                <a href="/auth/microsoft/redirect" class="flex items-center justify-center gap-2 rounded-xl border border-cream-300 py-3 text-sm font-semibold text-charcoal-muted transition hover:bg-cream-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-charcoal/80">
                     <span class="font-bold text-lg">▦</span>
                     Microsoft
                 </a>
             </div>
 
             <!-- ================= REGISTER ================= -->
-            <div class="border-t border-slate-100 pt-6 text-center">
-                <span class="text-sm text-slate-500">ليس لديك حساب؟</span>
-                <a class="mr-1 text-sm font-bold text-emerald-600 transition hover:text-emerald-800" href="{{ route('register') }}">إنشاء حساب جديد</a>
+            <div class="border-t border-cream-200 pt-6 text-center">
+                <span class="text-sm text-charcoal-muted">ليس لديك حساب؟</span>
+                <a class="mr-1 text-sm font-bold text-terracotta-600 transition hover:text-terracotta-800" href="{{ route('register') }}">إنشاء حساب جديد</a>
             </div>
         </form>
     </div>

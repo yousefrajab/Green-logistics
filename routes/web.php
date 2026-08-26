@@ -9,10 +9,18 @@ use App\Models\Listing;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
-// 1. تحويل الصفحة الرئيسية تلقائياً لصفحة جود الزمردية لتسجيل الدخول
+// 1. الصفحة الرئيسية: صفحة تعريفية عامة للزوار قبل التسجيل، بإحصائيات حقيقية من قاعدة البيانات
 Route::get('/', function () {
-    return redirect()->route('login');
-});
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }
+
+    $completedCount = Listing::where('status', 'completed')->count();
+    $activeDrivers = \App\Models\User::where('role', 'driver')->where('status', 'active')->count();
+    $partnerCharities = \App\Models\User::where('role', 'receiver')->where('status', 'active')->count();
+
+    return view('welcome', compact('completedCount', 'activeDrivers', 'partnerCharities'));
+})->name('welcome');
 
 // 2. مسار لوحة التحكم الرئيسية المطور بالإحصائيات الحقيقية والديناميكية بالكامل
 Route::get('/dashboard', function () {
