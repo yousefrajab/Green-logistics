@@ -116,12 +116,10 @@
                                     {{ $pUser->profile?->organization_name ?? 'غير محدد' }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-xs font-bold">
-                                    <td class="px-6 py-4 whitespace-nowrap text-xs font-bold">
                                     @if($pUser->role === 'donor') <span class="text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">جهة متبرعة</span>
-                                    @elseif($pUser->role === 'receiver') <span class="text-blue-750 bg-blue-50 px-2.5 py-1 rounded-lg">جمعية مستلمة</span>
-                                    @elseif($pUser->role === 'driver') <span class="text-indigo-750 bg-indigo-50 px-2.5 py-1 rounded-lg">مندوب توصيل</span> <!-- أضفنا شارة المندوب هنا -->
+                                    @elseif($pUser->role === 'receiver') <span class="text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">جمعية مستلمة</span>
+                                    @elseif($pUser->role === 'driver') <span class="text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">مندوب توصيل</span> <!-- أضفنا شارة المندوب هنا -->
                                     @endif
-                                </td>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-xs text-slate-500 space-y-1 font-semibold">
                                     <p>📞 الهاتف: {{ $pUser->profile?->phone ?? 'لا يوجد' }}</p>

@@ -10,7 +10,7 @@ class AIService
 
     public function __construct()
     {
-        $this->apiKey = config('services.openai.key', '');
+        $this->apiKey = config('services.openai.key') ?? '';
     }
 
     /**
