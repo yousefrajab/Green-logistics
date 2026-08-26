@@ -12,25 +12,16 @@ class NewListingNotification extends Notification
 
     protected Listing $listing;
 
-    /**
-     * استقبال الإعلان المنشور لحساب بياناته
-     */
     public function __construct(Listing $listing)
     {
         $this->listing = $listing;
     }
 
-    /**
-     * نحدد هنا أننا سنقوم بحفظ الإشعار داخل قاعدة البيانات
-     */
     public function via($notifiable): array
     {
         return ['database'];
     }
 
-    /**
-     * هيكلة البيانات والرسالة التي ستظهر للجمعية الخيرية
-     */
     public function toArray($notifiable): array
     {
         return [

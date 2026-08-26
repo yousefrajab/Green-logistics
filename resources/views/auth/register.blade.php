@@ -1,35 +1,30 @@
 <x-guest-layout>
-    <!-- الترحيب ومقدمة التسجيل للجمعية أو المتبرع أو السائق -->
+
     <div class="space-y-2">
         <h2 class="text-3xl font-extrabold tracking-tight text-charcoal">إنشاء حساب جديد</h2>
         <p class="text-sm leading-7 text-charcoal-muted">انضم إلينا اليوم وساهم في إنقاذ وحفظ الطعام الفائض.</p>
     </div>
 
-    <!-- واجهة التسجيل المجهزة بـ Alpine.js للتحكم الديناميكي بالحقول -->
     <div x-data="{ role: 'donor' }" class="w-full">
         <form method="POST" action="{{ route('register') }}" class="space-y-5 pt-4">
             @csrf
 
-            <!-- ================= NAME ================= -->
             <div>
                 <x-input-label for="name" :value="__('الاسم الشخصي أو اسم المسؤول')" class="mb-2 font-semibold" />
                 <x-text-input id="name" class="input-modern block w-full rounded-xl border-cream-300 py-3.5 focus:border-terracotta-500 focus:ring-terracotta-500" type="text" name="name" :value="old('name')" required autofocus placeholder="اكتب اسم المسؤول" />
                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
 
-            <!-- ================= EMAIL ================= -->
             <div>
                 <x-input-label for="email" :value="__('البريد الإلكتروني للعمل')" class="mb-2 font-semibold" />
                 <x-text-input id="email" class="input-modern block w-full rounded-xl border-cream-300 py-3.5 focus:border-terracotta-500 focus:ring-terracotta-500" type="email" name="email" :value="old('email')" required placeholder="email@example.com" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
-            <!-- ================= ACCOUNT TYPE (مطابق لـ Screenshot 12) ================= -->
             <div>
                 <label class="mb-2 block text-sm font-semibold text-charcoal">نوع الحساب</label>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 
-                    <!-- Donor -->
                     <button type="button" @click="role = 'donor'"
                         :class="role === 'donor'
                             ? 'border-terracotta-500 bg-terracotta-50/50 text-terracotta-700 ring-2 ring-terracotta-500'
@@ -49,7 +44,6 @@
                         </div>
                     </button>
 
-                    <!-- Receiver -->
                     <button type="button" @click="role = 'receiver'"
                         :class="role === 'receiver'
                             ? 'border-terracotta-500 bg-terracotta-50/50 text-terracotta-700 ring-2 ring-terracotta-500'
@@ -69,7 +63,6 @@
                         </div>
                     </button>
 
-                    <!-- Driver -->
                     <button type="button" @click="role = 'driver'"
                         :class="role === 'driver'
                             ? 'border-terracotta-500 bg-terracotta-50/50 text-terracotta-700 ring-2 ring-terracotta-500'
@@ -90,44 +83,37 @@
                     </button>
                 </div>
 
-                <!-- القيمة البرمجية التي سترسل تلقائياً إلى قاعدة البيانات -->
                 <input type="hidden" name="role" :value="role">
                 <x-input-error :messages="$errors->get('role')" class="mt-2" />
             </div>
 
-            <!-- ================= PHONE ================= -->
             <div>
                 <x-input-label for="phone" :value="__('رقم الهاتف للتواصل الميداني')" class="mb-2 font-semibold" />
                 <x-text-input id="phone" class="input-modern block w-full rounded-xl border-cream-300 py-3.5 focus:border-terracotta-500 focus:ring-terracotta-500" type="text" name="phone" :value="old('phone')" required placeholder="05xxxxxxxx" />
                 <x-input-error :messages="$errors->get('phone')" class="mt-2" />
             </div>
 
-            <!-- ================= ORGANIZATION ================= -->
             <div x-show="role === 'donor' || role === 'receiver'" x-transition>
                 <x-input-label for="organization_name" :value="__('اسم المنشأة أو اسم الجمعية')" class="mb-2 font-semibold" />
                 <x-text-input id="organization_name" class="input-modern block w-full rounded-xl border-cream-300 py-3.5 focus:border-terracotta-500 focus:ring-terracotta-500" type="text" name="organization_name" :value="old('organization_name')" placeholder="مثال: فندق الشيراتون أو جمعية الإغاثة" />
                 <x-input-error :messages="$errors->get('organization_name')" class="mt-2" />
             </div>
 
-            <!-- ================= LICENSE ================= -->
             <div x-show="role === 'receiver'" x-transition>
                 <x-input-label for="license_number" :value="__('رقم ترخيص الجمعية الرسمي')" class="mb-2 font-semibold" />
                 <x-text-input id="license_number" class="input-modern block w-full rounded-xl border-cream-300 py-3.5 focus:border-terracotta-500 focus:ring-terracotta-500" type="text" name="license_number" :value="old('license_number')" placeholder="رقم القيد أو الترخيص الحكومي" />
                 <x-input-error :messages="$errors->get('license_number')" class="mt-2" />
             </div>
 
-            <!-- ================= ADDRESS ================= -->
             <div x-show="role === 'donor' || role === 'receiver'" x-transition>
                 <x-input-label for="address" :value="__('العنوان المفصل لمقر الاستلام')" class="mb-2 font-semibold" />
                 <x-text-input id="address" class="input-modern block w-full rounded-xl border-cream-300 py-3.5 focus:border-terracotta-500 focus:ring-terracotta-500" type="text" name="address" :value="old('address')" placeholder="المدينة، الشارع، علامة مميزة" />
                 <x-input-error :messages="$errors->get('address')" class="mt-2" />
             </div>
 
-            <!-- إحداثيات الموقع (مخفية مؤقتاً للتطوير) -->
             <input type="hidden" name="latitude" id="latitude" value="31.5000">
             <input type="hidden" name="longitude" id="longitude" value="34.4667">
 
-            <!-- ================= PASSWORD ================= -->
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <x-input-label for="password" :value="__('كلمة المرور')" class="mb-2 font-semibold" />
@@ -141,7 +127,6 @@
                 </div>
             </div>
 
-            <!-- ================= REGISTER BUTTON ================= -->
             <div class="pt-2">
                 <x-primary-button class="flex w-full justify-center rounded-xl bg-terracotta-500 py-3.5 text-base font-bold shadow-lg shadow-terracotta-200 transition hover:bg-terracotta-600">
                     إنشاء الحساب والانضمام
@@ -151,7 +136,6 @@
                 </x-primary-button>
             </div>
 
-            <!-- ================= LOGIN LINK ================= -->
             <div class="border-t border-cream-200 pt-6 text-center">
                 <span class="text-sm text-charcoal-muted">لديك حساب بالفعل؟</span>
                 <a class="mr-1 text-sm font-bold text-terracotta-600 transition hover:text-terracotta-700" href="{{ route('login') }}">تسجيل الدخول</a>

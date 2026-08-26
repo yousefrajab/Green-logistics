@@ -5,15 +5,13 @@
         </h2>
     </x-slot>
 
-    <!-- استدعاء مكتبة الخرائط العالمية المفتوحة Leaflet CSS & JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
     <div class="py-12" dir="rtl" x-data="{ loadingAI: false }">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-8 relative">
-                
-                <!-- أنيميشن معالجة الصورة الذكي -->
+
                 <div x-show="loadingAI" style="display: none;" class="absolute inset-0 bg-white/90 z-50 flex flex-col items-center justify-center space-y-4 rounded-2xl backdrop-blur-sm">
                     <div class="w-12 h-12 border-4 border-terracotta-500 border-t-transparent rounded-full animate-spin"></div>
                     <p class="text-sm font-bold text-charcoal animate-pulse">🪄 جاري قراءة الصورة بالذكاء الاصطناعي وتحديث البيانات تلقائياً...</p>
@@ -23,10 +21,8 @@
                     @csrf
                     @method('PUT')
 
-                    <!-- ميزة كاميرا الرفع وتعديل الصورة بصفحة التعديل المؤمنة الأبعاد تماماً -->
                     <div class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 md:space-x-reverse pb-6 border-b border-cream-200">
-                        
-                        <!-- [تأمين الأبعاد الثابتة يدوياً]: مربع ثابت 128px بكسل ومقاوم للتمدد تحت أي ظرف [10] -->
+
                         <div style="width: 128px; height: 128px; min-width: 128px; min-height: 128px;" class="relative rounded-2xl overflow-hidden border-2 border-terracotta-500/20 shadow-md flex items-center justify-center bg-cream-100 text-charcoal-soft shrink-0">
                             @if($listing->image_path)
                                 <img id="image-preview" style="width: 100%; height: 100%; object-fit: cover;" src="{{ asset('storage/' . $listing->image_path) }}" alt="{{ $listing->title }}" data-original-src="{{ asset('storage/' . $listing->image_path) }}">
@@ -39,7 +35,7 @@
                         <div class="space-y-3 text-right">
                             <h3 class="text-sm font-bold text-charcoal">صورة الطعام الفائض</h3>
                             <p class="text-[10px] text-charcoal-soft leading-normal">يمكنك تحديث صورة الطعام أو التقاط صورة جديدة من الكاميرا، واستخدام ميزة التحليل البصري الذكية لتعديل البيانات تلقائياً!</p>
-                            
+
                             <div class="flex items-center space-x-2 space-x-reverse">
                                 <label for="image" class="inline-flex items-center px-4 py-2 bg-cream-200 hover:bg-slate-200 text-charcoal font-bold text-xs rounded-xl cursor-pointer transition-colors">
                                     📸 استبدال الصورة
@@ -53,14 +49,12 @@
                         </div>
                     </div>
 
-                    <!-- اسم الوجبة -->
                     <div>
                         <x-input-label for="title" :value="__('عنوان الإعلان')" />
                         <x-text-input id="title" class="block mt-1 w-full" type="text" name="title" :value="old('title', $listing->title)" required />
                         <x-input-error :messages="$errors->get('title')" class="mt-2" />
                     </div>
 
-                    <!-- تفاصيل ومكونات الوجبة -->
                     <div>
                         <x-input-label for="description" :value="__('التفاصيل ومكونات الوجبة')" />
                         <textarea id="description" name="description" rows="4" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('description', $listing->description) }}</textarea>
@@ -68,14 +62,13 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- الكمية -->
+
                         <div>
                             <x-input-label for="quantity" :value="__('الكمية')" />
                             <x-text-input id="quantity" class="block mt-1 w-full" type="text" name="quantity" :value="old('quantity', $listing->quantity)" required />
                             <x-input-error :messages="$errors->get('quantity')" class="mt-2" />
                         </div>
 
-                        <!-- التصنيف -->
                         <div>
                             <x-input-label for="category" :value="__('تصنيف الطعام')" />
                             <select id="category" name="category" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
@@ -88,14 +81,13 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- وقت انتهاء الصلاحية -->
+
                         <div>
                             <x-input-label for="expiry_time" :value="__('صالح للاستهلاك حتى تاريخ ووقت')" />
                             <x-text-input id="expiry_time" class="block mt-1 w-full" type="datetime-local" name="expiry_time" :value="old('expiry_time', $listing->expiry_time->format('Y-m-d\TH:i'))" required />
                             <x-input-error :messages="$errors->get('expiry_time')" class="mt-2" />
                         </div>
 
-                        <!-- عنوان الاستلام -->
                         <div>
                             <x-input-label for="address" :value="__('العنوان الجغرافي المكتوب (يتعبأ تلقائياً من الخريطة)')" />
                             <x-text-input id="address" class="block mt-1 w-full bg-cream-100 font-bold border border-cream-300" type="text" name="address" :value="old('address', $listing->address)" required />
@@ -103,7 +95,6 @@
                         </div>
                     </div>
 
-                    <!-- [تأمين ارتفاع الخريطة بـ 320px يدوياً لمنع الانهيار والتلاشي] [10] -->
                     <div class="space-y-2 pt-4 border-t border-cream-200">
                         <x-input-label :value="__('تعديل الموقع الجغرافي للوجبة (تحديد موقع الـ GPS الفعلي)')" class="font-bold text-charcoal" />
                         <div id="picker-map" style="height: 320px; min-height: 320px; width: 100%;" class="rounded-2xl border border-cream-300 z-10 relative"></div>
@@ -112,11 +103,9 @@
                         </p>
                     </div>
 
-                    <!-- حقول خطوط العرض والطول المخفية للتحديث الفعلي في السيرفر -->
                     <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $listing->latitude ?? 31.5000) }}">
                     <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', $listing->longitude ?? 34.4667) }}">
 
-                    <!-- أزرار الإجراءات -->
                     <div class="flex items-center justify-end space-x-4 space-x-reverse pt-4 border-t border-gray-100">
                         <a href="{{ route('dashboard') }}" class="text-sm text-gray-600 hover:text-gray-900 focus:outline-none">
                             {{ __('إلغاء') }}
@@ -131,7 +120,6 @@
         </div>
     </div>
 
-    <!-- كود جافا سكريبت المطور لصفحة التعديل -->
     <script>
         function previewFoodImage(input) {
             if (input.files && input.files[0]) {
@@ -139,7 +127,7 @@
                 reader.onload = function(e) {
                     var placeholder = document.getElementById('image-placeholder');
                     var preview = document.getElementById('image-preview');
-                    
+
                     if (placeholder) placeholder.classList.add('hidden');
                     preview.src = e.target.result;
                     preview.classList.remove('hidden');
@@ -182,7 +170,7 @@
                 if (data.title) document.getElementById('title').value = data.title;
                 if (data.quantity) document.getElementById('quantity').value = data.quantity;
                 if (data.category) document.getElementById('category').value = data.category;
-                
+
                 var desc = data.description || '';
                 if (data.allergens) {
                     desc += "\n\n⚠️ " + data.allergens;
@@ -191,11 +179,11 @@
             })
             .catch(error => {
                 console.error('AI Vision Error:', error);
-                
+
                 document.getElementById('image').value = "";
                 var placeholder = document.getElementById('image-placeholder');
                 var preview = document.getElementById('image-preview');
-                
+
                 var originalSrc = preview.getAttribute('data-original-src');
                 if (originalSrc) {
                     preview.src = originalSrc;
@@ -217,7 +205,6 @@
             });
         }
 
-        // كود الخريطة
         document.addEventListener('DOMContentLoaded', function () {
             var currentLat = parseFloat(document.getElementById('latitude').value) || 31.5000;
             var currentLng = parseFloat(document.getElementById('longitude').value) || 34.4667;

@@ -6,20 +6,13 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('listings', function (Blueprint $table) {
-            // حقل نصي لحفظ مسار صورة الوجبة المرفوعة
             $table->string('image_path')->nullable();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('listings', function (Blueprint $table) {
@@ -27,3 +20,4 @@ return new class extends Migration
         });
     }
 };
+

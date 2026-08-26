@@ -89,3 +89,4 @@ class RegistrationTest extends TestCase
         ]);
     }
 }
+

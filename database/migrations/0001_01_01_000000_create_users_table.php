@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -17,9 +14,8 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->string('role')->default('donor'); // 'donor', 'receiver', 'driver', 'admin'
+            $table->string('role')->default('donor');
 
-            // حالة الحساب: نشط، معلق، بانتظار المراجعة
             $table->string('status')->default('pending_verification');
             $table->rememberToken();
             $table->timestamps();
@@ -41,9 +37,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('users');
@@ -51,3 +44,4 @@ return new class extends Migration
         Schema::dropIfExists('sessions');
     }
 };
+

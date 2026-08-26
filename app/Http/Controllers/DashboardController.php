@@ -7,24 +7,17 @@ use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    /**
-     * عرض لوحة التحكم الرئيسية بالإحصائيات الحقيقية والديناميكية
-     */
     public function index()
     {
-        // حساب أرقام الوجبات المكتملة والنشطة في قاعدة البيانات للعدادات العلوية
         $completedCount = Listing::where('status', 'completed')->count();
         $completeCount = Listing::where('status', 'completed')->sum('quantity');
         $activeCount = Listing::whereIn('status', ['reserved', 'picked_up'])->count();
         $totalCount = $completedCount + $activeCount;
 
-        // حساب معدل تلبية الطلبات بالنسبة المئوية
         $fulfillmentRate = $totalCount > 0 ? round(($completedCount / $totalCount) * 100) : 0;
 
-        // حساب انحناء رسمة الـ SVG الدائرية برمجياً بناءً على النسبة المئوية الحقيقية
         $dashoffset = 376.8 - (376.8 * $fulfillmentRate / 100);
 
-        // إحصائيات الأيام الـ 7 الأخيرة للأعمدة البيانية (بشكل متوافق مع كافة قواعد البيانات)
         $weeklyStats = [
             'الأحد' => 0,
             'الإثنين' => 0,
@@ -35,12 +28,10 @@ class DashboardController extends Controller
             'السبت' => 0,
         ];
 
-        // جلب الإعلانات المكتملة في آخر 7 أيام
         $completedListings = Listing::where('status', 'completed')
             ->where('updated_at', '>=', Carbon::now()->subDays(7))
             ->get();
 
-        // خريطة تحويل أرقام الأيام من لغة الكربون إلى اللغة العربية
         $dayMapping = [
             0 => 'الأحد',
             1 => 'الإثنين',
@@ -52,12 +43,11 @@ class DashboardController extends Controller
         ];
 
         foreach ($completedListings as $listing) {
-            $dayOfWeek = $listing->updated_at->dayOfWeek; // يعيد رقماً من 0 (الأحد) إلى 6 (السبت)
+            $dayOfWeek = $listing->updated_at->dayOfWeek;
             $arabicDay = $dayMapping[$dayOfWeek];
             $weeklyStats[$arabicDay]++;
         }
 
-        // حساب الارتفاع المئوي للأعمدة برمجياً لكي لا تتجاوز المساحة المخصصة لها
         $maxCount = max(array_values($weeklyStats)) ?: 1;
         $weeklyHeights = [];
         foreach ($weeklyStats as $day => $count) {
@@ -75,3 +65,4 @@ class DashboardController extends Controller
         ));
     }
 }
+

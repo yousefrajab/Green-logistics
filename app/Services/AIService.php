@@ -13,9 +13,6 @@ class AIService
         $this->apiKey = config('services.openai.key') ?? '';
     }
 
-    /**
-     * تحليل اسم الوجبة وتوليد وصف ذكي وتحديد مسببات الحساسية (تحليل نصي)
-     */
     public function generateDescriptionAndAllergens(string $title): array
     {
         if (empty($this->apiKey) || $this->apiKey === 'your_actual_api_key_here') {
@@ -60,9 +57,6 @@ class AIService
         ];
     }
 
-    /**
-     * تحليل صورة الأغذية المرفوعة بالذكاء الاصطناعي البصري وتعبئة الإعلان تلقائياً
-     */
     public function analyzeFoodImage($imageFile): array
     {
         if (empty($this->apiKey) || $this->apiKey === 'your_actual_api_key_here') {
@@ -133,16 +127,8 @@ class AIService
         ];
     }
 
-    /**
-     * [ميزة تنافسية كبرى للمنشآت]:
-     * توليد تقرير الاستدامة والمسؤولية المجتمعية (CSR) والتحليل البيئي الذكي بالكامل [4]
-     */
-    /**
-     * [تحديث الذكاء الاصطناعي لتوليد تقارير استدامة مختصرة ومكثفة جداً للمنشآت] [4]
-     */
     public function generateSustainabilityReport(string $organizationName, int $completedCount): array
     {
-        // إشعار صريح ومجهز بدقة أثناء التطوير المحلي في حال لم يكن مفتاح الـ API مفعلاً بعد
         if (empty($this->apiKey) || $this->apiKey === 'your_actual_api_key_here') {
             return [
                 'co2_saved' => '420 كغ من غاز ثاني أكسيد الكربون',
@@ -194,3 +180,4 @@ class AIService
         ];
     }
 }
+

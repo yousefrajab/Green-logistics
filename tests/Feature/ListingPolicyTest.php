@@ -93,3 +93,4 @@ class ListingPolicyTest extends TestCase
         $this->actingAs($owner)->get("/listings/{$listing->id}/receipt")->assertRedirect(route('dashboard'));
     }
 }
+

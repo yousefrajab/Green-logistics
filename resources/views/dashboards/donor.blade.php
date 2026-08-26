@@ -1,6 +1,5 @@
 <div class="space-y-6" dir="rtl" x-data="greenReportComponent()">
-    
-    <!-- عرض إشعارات الإدارة -->
+
     @if(session('success'))
         <div class="bg-terracotta-50 border-r-4 border-terracotta-500 p-4 rounded-2xl shadow-sm shadow-terracotta-50/50">
             <div class="flex items-center">
@@ -26,9 +25,8 @@
         </div>
     @endif
 
-    <!-- كروت الإحصائيات الحديثة بتأثيرات تمرير ناعمة وبوجود زر التقرير اللطيف المدمج -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- كرت إجمالي التبرعات -->
+
         <div class="premium-card p-6 flex items-center justify-between transition-all duration-300 rounded-3xl">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-charcoal-soft">إجمالي الوجبات المتبرع بها</p>
@@ -41,7 +39,6 @@
             </div>
         </div>
 
-        <!-- كرت وجبات محجوزة -->
         <div class="premium-card p-6 flex items-center justify-between transition-all duration-300 rounded-3xl">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-charcoal-soft">وجبات محجوزة حالياً</p>
@@ -54,13 +51,11 @@
             </div>
         </div>
 
-        <!-- كرت عمليات مكتملة المطور والمدمج به ذكاء تقارير الاستدامة -->
         <div class="premium-card p-6 flex items-center justify-between transition-all duration-300 rounded-3xl">
             <div class="space-y-1">
                 <p class="text-xs font-semibold text-charcoal-soft">عمليات توصيل مكتملة</p>
                 <p class="text-3xl font-extrabold text-blue-600">{{ Auth::user()->listings->where('status', 'completed')->count() }}</p>
-                
-                <!-- [دمج ذكي ورائع]: يظهر زر التقرير اللطيف المتوهج هنا فقط بمجرد وجود تبرعات مكتملة لدى الفندق [4] -->
+
                 @if(Auth::user()->listings->where('status', 'completed')->count() > 0)
                     <button type="button" @click="generateReport()" class="text-[10px] font-bold text-terracotta-500 hover:text-terracotta-700 flex items-center mt-1 animate-pulse focus:outline-none">
                         🪄 عرض تقرير الاستدامة والـ CSR
@@ -75,7 +70,6 @@
         </div>
     </div>
 
-    <!-- مادية تتبع الشحنات النشطة وغرفة التنسيق المباشرة -->
     @php
         $myActiveDonorListings = Auth::user()->listings()
             ->with(['receiver.profile', 'driver.profile'])
@@ -92,12 +86,12 @@
                         <div class="flex justify-between items-center pb-2 border-b border-cream-300/50">
                             <div>
                                 <h4 class="text-sm font-extrabold text-charcoal">{{ $actListing->title }}</h4>
-                                <p class="text-[10px] text-charcoal-soft font-bold mt-1">الجمعية المستلمة: 
-                                    <!-- جعل اسم الجمعية قابلاً للضغط للذهاب للبروفايل العام وسمعته -->
+                                <p class="text-[10px] text-charcoal-soft font-bold mt-1">الجمعية المستلمة:
+
                                     <a href="{{ route('profile.public', $actListing->receiver_id) }}" class="underline font-bold text-charcoal-muted hover:text-terracotta-500">
                                         {{ $actListing->receiver?->profile?->organization_name ?? $actListing->receiver?->name }}
                                     </a>
-                                     | المندوب الناقل: 
+                                     | المندوب الناقل:
                                     @if($actListing->driver_id)
                                         <a href="{{ route('profile.public', $actListing->driver_id) }}" class="underline font-bold text-charcoal-muted hover:text-terracotta-500">
                                             {{ $actListing->driver?->name }}
@@ -110,7 +104,6 @@
                             <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 animate-pulse">جاري الاستلام والتوصيل</span>
                         </div>
 
-                        <!-- دمج الشات التفاعلي الثلاثي المشترك للمتبرع للتنسيق -->
                         <div x-data="{
                             chatOpen: false,
                             newMessage: '',
@@ -187,7 +180,6 @@
         </div>
     @endif
 
-    <!-- جدول البيانات المنسق بالكامل -->
     <div class="bg-white overflow-hidden shadow-sm rounded-3xl border border-cream-200 p-6" x-data="{ openRateModal: false, activeListingId: null, rateeDriverId: null, driverName: '' }">
         <div class="sm:flex sm:items-center sm:justify-between mb-6">
             <div>
@@ -287,7 +279,6 @@
         @endif
     </div>
 
-    <!-- [تكامل تقرير الأثر البيئي والاستدامة بالذكاء الاصطناعي] -->
     <div class="bg-gradient-to-r from-terracotta-900 via-charcoal to-black p-6 rounded-3xl border border-terracotta-800/40 shadow-xl text-white flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0 relative overflow-hidden">
         <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
 
@@ -303,7 +294,6 @@
         </div>
     </div>
 
-    <!-- بوابة المطورين والربط البرمجي للكاشير -->
     <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-cream-200 p-6">
         <h3 class="text-lg font-bold text-charcoal mb-2">🔑 بوابة المطورين ومفاتيح الربط الإلكتروني (API Portal)</h3>
         <p class="text-xs text-charcoal-soft mb-6">قم بتوليد رموز وصول آمنة (API Tokens) لربط نظام كاشير الفندق أو المطعم (POS System) بـ جود لنشر الفائض آلياً [1, 8].</p>
@@ -341,10 +331,9 @@
         </div>
     </div>
 
-    <!-- المودال الزجاجي الفخم لعرض تقرير الاستدامة المولد -->
     <div x-show="openReport" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
         <div @click.away="openReport = false" class="bg-white rounded-3xl max-w-2xl w-full border border-cream-200 p-8 shadow-2xl relative text-right space-y-6">
-            
+
             <div x-show="loadingReport" class="flex flex-col items-center justify-center space-y-4 py-12">
                 <div class="w-10 h-10 border-4 border-terracotta-500 border-t-transparent rounded-full animate-spin"></div>
                 <p class="text-xs font-bold text-charcoal animate-pulse">جاري تحليل الأثر اللوجستي والبيئي الحقيقي لتبرعاتكم...</p>
@@ -386,10 +375,9 @@
         </div>
     </div>
 
-    <!-- مودال التقييم المأمن للمتبرع لتقييم المندوب بـ Alpine.js -->
     <div x-show="openRateModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
         <div class="bg-white rounded-3xl max-w-md w-full border border-cream-200 p-8 shadow-2xl relative text-right space-y-6">
-            
+
             <div class="flex justify-between items-center pb-4 border-b border-cream-200">
                 <h4 class="text-md font-bold text-charcoal flex items-center">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ml-2 animate-pulse"></span>
@@ -398,11 +386,9 @@
                 <button type="button" @click="openRateModal = false" class="text-charcoal-soft hover:text-charcoal-muted font-bold text-lg focus:outline-none">✕</button>
             </div>
 
-            <!-- تم تثبيت مسار التوجيه للرابط الثابت هنا بنجاح لمنع الـ MethodNotAllowed [8] -->
             <form method="POST" action="{{ route('listings.rate') }}" class="space-y-6">
                 @csrf
-                
-                <!-- حقل التعريف المخفي والمربوط بـ Alpine -->
+
                 <input type="hidden" name="listing_id" :value="activeListingId">
 
                 <div class="space-y-3" x-data="{ stars: 0 }">
@@ -437,9 +423,6 @@
 
 </div>
 
-<!-- =========================================================
-     [ كود الـ Javascript الإبداعي المنفصل لـ Alpine.js والمحمي من التصادم البصري] [4]
-========================================================== -->
 <script>
     function greenReportComponent() {
         return {
@@ -451,9 +434,9 @@
             generateReport() {
                 this.loadingReport = true;
                 this.openReport = true;
-                
+
                 var self = this;
-                
+
                 fetch('{{ route('donor.green-report') }}', {
                     method: 'POST',
                     headers: {

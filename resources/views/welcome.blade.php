@@ -28,7 +28,6 @@
 </head>
 <body class="text-charcoal antialiased">
 
-    <!-- ===================== NAVBAR ===================== -->
     <header class="sticky top-0 z-30 border-b border-cream-300/70 bg-cream/85 backdrop-blur-md">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <div class="flex items-center gap-2.5">
@@ -51,7 +50,6 @@
         </div>
     </header>
 
-    <!-- ===================== HERO ===================== -->
     <section class="hero-bg">
         <div class="mx-auto max-w-4xl px-6 pb-20 pt-16 text-center md:pt-24">
             <span class="inline-flex items-center gap-2 rounded-full border border-terracotta-200 bg-terracotta-50 px-4 py-1.5 text-xs font-bold text-terracotta-700">
@@ -74,7 +72,6 @@
         </div>
     </section>
 
-    <!-- ===================== PROBLEM ===================== -->
     <section id="problem" class="border-t border-cream-300/70 bg-white/60">
         <div class="mx-auto max-w-5xl px-6 py-20">
             <div class="grid gap-12 md:grid-cols-2 md:items-center">
@@ -108,7 +105,6 @@
         </div>
     </section>
 
-    <!-- ===================== HOW IT WORKS ===================== -->
     <section id="how" class="border-t border-cream-300/70">
         <div class="mx-auto max-w-4xl px-6 py-20">
             <div class="text-center">
@@ -155,7 +151,6 @@
         </div>
     </section>
 
-    <!-- ===================== IMPACT / ROLES ===================== -->
     <section id="impact" class="border-t border-cream-300/70 bg-white/60">
         <div class="mx-auto max-w-5xl px-6 py-20">
             <div class="text-center">
@@ -195,7 +190,6 @@
         </div>
     </section>
 
-    <!-- ===================== FINAL CTA ===================== -->
     <section class="border-t border-cream-300/70">
         <div class="mx-auto max-w-3xl px-6 py-20 text-center">
             <h2 class="font-display text-3xl font-extrabold md:text-4xl">جاهز تكون جزء من الأثر؟</h2>
@@ -208,7 +202,6 @@
         </div>
     </section>
 
-    <!-- ===================== FOOTER ===================== -->
     <footer class="border-t border-cream-300/70 bg-cream-200/50">
         <div class="mx-auto max-w-6xl px-6 py-8 text-center text-xs font-semibold text-charcoal-soft">
             جود © {{ date('Y') }} — منصة لوجستية لحفظ النعمة وتقليل هدر الطعام.

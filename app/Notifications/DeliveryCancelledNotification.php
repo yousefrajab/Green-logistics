@@ -19,7 +19,7 @@ class DeliveryCancelledNotification extends Notification
 
     public function via($notifiable): array
     {
-        return ['database']; // حفظه بجدول الإشعارات لعرضه في جرس السائق
+        return ['database'];
     }
 
     public function toArray($notifiable): array

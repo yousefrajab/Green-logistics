@@ -21,7 +21,6 @@ class ListingItem extends Model
         'expiry_time' => 'datetime',
     ];
 
-    // العلاقة: كل صنف ينتمي لشحنة تبرع أم واحدة
     public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class, 'listing_id');

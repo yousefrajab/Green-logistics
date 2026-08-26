@@ -19,7 +19,7 @@ class NewDeliveryTaskNotification extends Notification
 
     public function via($notifiable): array
     {
-        return ['database']; // حفظ التنبيه في قاعدة البيانات ليظهر في جرس المندوب
+        return ['database'];
     }
 
     public function toArray($notifiable): array
