@@ -232,6 +232,8 @@
                                 <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">قيد التوصيل</span>
                             @elseif($listing->status === 'completed')
                                 <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200">مكتمل</span>
+                            @elseif($listing->status === 'expired')
+                                <span class="shrink-0 px-2.5 py-1 text-[10px] font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-200">منتهي الصلاحية</span>
                             @endif
                         </div>
 
@@ -256,8 +258,10 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold pt-3 border-t border-cream-200 mt-auto">
-                            @if($listing->status === 'available')
-                                <a href="{{ route('listings.edit', $listing->id) }}" class="text-indigo-600 hover:text-indigo-900 transition-colors">✏️ تعديل</a>
+                            @if(in_array($listing->status, ['available', 'expired']))
+                                @if($listing->status === 'available')
+                                    <a href="{{ route('listings.edit', $listing->id) }}" class="text-indigo-600 hover:text-indigo-900 transition-colors">✏️ تعديل</a>
+                                @endif
                                 <form method="POST" action="{{ route('listings.destroy', $listing->id) }}" onsubmit="return confirm('هل أنت متأكد من حذف هذا الإعلان نهائياً؟');">
                                     @csrf
                                     @method('DELETE')
