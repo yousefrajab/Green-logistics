@@ -138,7 +138,7 @@
                         </a>
 
                         <!-- 6. الدليل الإرشادي والمساعدة -->
-                        <a href="#" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl text-cream-300/70 hover:bg-white/5 hover:text-cream-100 transition-all duration-300">
+                        <a href="{{ route('help') }}" class="flex items-center px-4 py-3 text-xs font-bold rounded-xl transition-all duration-300 {{ request()->routeIs('help') ? 'bg-terracotta-500 text-white shadow-lg shadow-terracotta-950/20' : 'text-cream-300/70 hover:bg-white/5 hover:text-cream-100' }}">
                             <svg class="w-4 h-4 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13" />
                             </svg>

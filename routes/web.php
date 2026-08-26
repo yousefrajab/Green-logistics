@@ -130,6 +130,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/listings/{listing}/messages', [ListingController::class, 'sendMessage'])->name('listings.messages.send');
 
     Route::get('/chat', [PrivateChatController::class, 'index'])->name('chat.index');
+
+    // صفحة الدليل ومستندات المساعدة، بمحتوى مختلف حسب دور المستخدم الحالي
+    Route::get('/help', function () {
+        return view('help');
+    })->name('help');
     Route::get('/chat/messages/{user}', [PrivateChatController::class, 'getMessages'])->name('chat.messages.get');
     Route::post('/chat/messages/{user}', [PrivateChatController::class, 'sendMessage'])->name('chat.messages.send');
 
